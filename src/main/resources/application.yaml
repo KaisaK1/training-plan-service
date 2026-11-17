@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: training-plan-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      schema: trainingplan
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/changelog.xml
+    liquibase-schema: trainingplan
+  jpa:
+    show-sql: ${SQL_ENABLED}
+
+garmin:
+  api-key: ${GARMIN_API_KEY}
+  base-url: "https://personal.connectapi.garmin.com"
+
+springdoc:
+  swagger-ui:
+    path: /docs
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED}
+  api-docs:
+    path: /api/docs
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED}

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="16.11.2026" author="kaisa.karjus">
+        <sql>
+            CREATE TABLE daily_wellness (
+                                            id                 BIGSERIAL CONSTRAINT pk_daily_wellness PRIMARY KEY,
+                                            date               DATE NOT NULL,
+                                            resting_hr         SMALLINT,
+                                            hrv_overnight_avg  NUMERIC,
+                                            hrv_status         VARCHAR(255),
+                                            sleep_seconds      INTEGER,
+                                            body_battery_high  SMALLINT,
+                                            body_battery_low   SMALLINT,
+                                            stress_avg         SMALLINT,
+                                            steps              INTEGER,
+                                            created_at         TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                            updated_at         TIMESTAMP WITHOUT TIME ZONE,
+                                            CONSTRAINT uq_daily_wellness_date UNIQUE (date)
+            );
+        </sql>
+
+        <sql>
+            CREATE TABLE sync_state (
+                                        entity_type             VARCHAR(255) CONSTRAINT pk_sync_state PRIMARY KEY,
+                                        last_successful_sync_at TIMESTAMPTZ,
+                                        last_attempt_at         TIMESTAMPTZ,
+                                        last_error              TEXT
+            );
+        </sql>
+
+        <sql>
+            CREATE TABLE activities (
+                                        id                    BIGSERIAL CONSTRAINT pk_activities PRIMARY KEY,
+                                        garmin_activity_id    BIGINT NOT NULL,
+                                        activity_type         VARCHAR(255),
+                                        name                  VARCHAR(255),
+                                        start_time            TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                                        end_time              TIMESTAMP WITHOUT TIME ZONE,
+                                        duration              NUMERIC(10,1) NOT NULL,
+                                        moving_time           NUMERIC(10,1),
+                                        distance              DOUBLE PRECISION,
+                                        elevation_gain        DOUBLE PRECISION,
+                                        calories              INTEGER,
+                                        avg_heart_rate        SMALLINT,
+                                        max_heart_rate        SMALLINT,
+                                        avg_power             SMALLINT,
+                                        norm_power            NUMERIC,
+                                        max_power             SMALLINT,
+                                        avg_speed             NUMERIC,
+                                        hr_zone_seconds       INT[],
+                                        power_zone_seconds    INT[],
+                                        aerobic_te            NUMERIC,
+                                        anaerobic_te          NUMERIC,
+                                        training_effect_label VARCHAR(255),
+                                        garmin_load           NUMERIC,
+                                        tss                   NUMERIC,
+                                        intensity_factor      NUMERIC,
+                                        created_at            TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                        updated_at            TIMESTAMP WITHOUT TIME ZONE,
+                                        CONSTRAINT uq_activities_garmin_activity_id UNIQUE (garmin_activity_id)
+            );
+
+            CREATE INDEX idx_activities_start_time ON activities (start_time);
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>
