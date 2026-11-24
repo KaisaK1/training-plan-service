@@ -1,5 +1,6 @@
 package com.trainingplan.controller;
 
+import com.trainingplan.dto.HistoricProgressResponse;
 import com.trainingplan.dto.WeeklySummaryResponse;
 import com.trainingplan.service.ActivityService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @Tag(name = "Activities")
@@ -23,6 +25,11 @@ public class ActivitiesController {
     @GetMapping("/weekly-summary/{weekStart}")
     public ResponseEntity<WeeklySummaryResponse> getActivitiesSummary(@PathVariable LocalDate weekStart) {
         return ResponseEntity.ok(activityService.getWeeklySummary(weekStart));
+    }
+
+    @GetMapping("/historic-progress")
+    public ResponseEntity<List<HistoricProgressResponse>> getHistoricProgress() {
+        return ResponseEntity.ok(activityService.getHistoricProgress());
     }
 }
 

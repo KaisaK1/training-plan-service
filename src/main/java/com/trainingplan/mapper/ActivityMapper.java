@@ -49,7 +49,7 @@ public class ActivityMapper {
             case "hiking" -> ActivityType.HIKING;
             case "swimming" -> ActivityType.SWIMMING;
             default -> {
-                if (key.contains("cross_country_skiing")) yield ActivityType.XC_SKIING;
+                if (key.contains("skiing_ws")) yield ActivityType.XC_SKIING;
                 yield ActivityType.OTHER;
             }
         };
