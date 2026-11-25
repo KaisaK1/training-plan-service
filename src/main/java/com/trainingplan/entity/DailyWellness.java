@@ -18,10 +18,6 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Table(name = "daily_wellness")
 public class DailyWellness extends BaseEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
     @Column(nullable = false, unique = true)
     private LocalDate date;
 

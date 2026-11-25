@@ -69,4 +69,108 @@
         </sql>
     </changeSet>
 
+    <changeSet id="25.11.2026" author="kaisa.karjus">
+        <sql>
+            CREATE TABLE exercises (
+                                       id          BIGSERIAL CONSTRAINT pk_exercises PRIMARY KEY,
+                                       created_at  TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                       updated_at  TIMESTAMP WITHOUT TIME ZONE,
+                                       external_id UUID DEFAULT uuid_generate_v4() UNIQUE NOT NULL,
+                                       name        VARCHAR(255) NOT NULL,
+                                       muscle_group VARCHAR(255),
+                                       equipment   VARCHAR(255),
+                                       description TEXT
+            );
+        </sql>
+
+        <sql>
+            CREATE TABLE strength_plans (
+                                            id          BIGSERIAL CONSTRAINT pk_strength_plans PRIMARY KEY,
+                                            created_at  TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                            updated_at  TIMESTAMP WITHOUT TIME ZONE,
+                                            external_id UUID DEFAULT uuid_generate_v4() UNIQUE NOT NULL,
+                                            name        VARCHAR(255) NOT NULL,
+                                            active      BOOLEAN NOT NULL DEFAULT TRUE,
+                                            description TEXT,
+                                            source      VARCHAR(255) NOT NULL
+            );
+        </sql>
+
+        <sql>
+            CREATE TABLE strength_plan_exercises (
+                                                     id                  BIGSERIAL CONSTRAINT pk_strength_plan_exercises PRIMARY KEY,
+                                                     created_at          TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                                     updated_at          TIMESTAMP WITHOUT TIME ZONE,
+                                                     external_id         UUID DEFAULT uuid_generate_v4() UNIQUE NOT NULL,
+                                                     position            INTEGER,
+                                                     target_sets         INTEGER NOT NULL,
+                                                     target_reps         INTEGER NOT NULL,
+                                                     target_weight_kg    NUMERIC(5,2),
+                                                     plan_id             BIGINT NOT NULL,
+                                                     exercise_id         BIGINT NOT NULL,
+
+                                                     CONSTRAINT fk_strength_plan_exercises_plan
+                                                         FOREIGN KEY (plan_id) REFERENCES strength_plans(id),
+
+                                                     CONSTRAINT fk_strength_plan_exercises_exercise
+                                                         FOREIGN KEY (exercise_id) REFERENCES exercises(id)
+            );
+        </sql>
+
+        <sql>
+            CREATE TABLE strength_sessions (
+                                               id                  BIGSERIAL CONSTRAINT pk_strength_sessions PRIMARY KEY,
+                                               created_at          TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                               updated_at          TIMESTAMP WITHOUT TIME ZONE,
+                                               external_id         UUID DEFAULT uuid_generate_v4() UNIQUE NOT NULL,
+                                               name                VARCHAR(255) NOT NULL,
+                                               started_at          TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                                               ended_at            TIMESTAMP WITHOUT TIME ZONE,
+                                               status              VARCHAR(255) NOT NULL,
+                                               garmin_activity_id  VARCHAR(255),
+                                               plan_id             BIGINT,
+
+                                               CONSTRAINT fk_strength_sessions_plan
+                                                   FOREIGN KEY (plan_id) REFERENCES strength_plans(id)
+            );
+        </sql>
+
+        <sql>
+            CREATE TABLE strength_session_exercises (
+                                                        id          BIGSERIAL CONSTRAINT pk_strength_session_exercises PRIMARY KEY,
+                                                        created_at  TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                                        updated_at  TIMESTAMP WITHOUT TIME ZONE,
+                                                        external_id UUID DEFAULT uuid_generate_v4() UNIQUE NOT NULL,
+                                                        position    INTEGER NOT NULL,
+                                                        session_id  BIGINT NOT NULL,
+                                                        exercise_id BIGINT NOT NULL,
+
+                                                        CONSTRAINT fk_strength_session_exercises_session
+                                                            FOREIGN KEY (session_id) REFERENCES strength_sessions(id),
+
+                                                        CONSTRAINT fk_strength_session_exercises_exercise
+                                                            FOREIGN KEY (exercise_id) REFERENCES exercises(id)
+            );
+        </sql>
+
+        <sql>
+            CREATE TABLE strength_sets (
+                                           id                  BIGSERIAL CONSTRAINT pk_strength_sets PRIMARY KEY,
+                                           created_at          TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL,
+                                           updated_at          TIMESTAMP WITHOUT TIME ZONE,
+                                           external_id         UUID DEFAULT uuid_generate_v4() UNIQUE NOT NULL,
+                                           set_number          INTEGER NOT NULL,
+                                           weight_kg           NUMERIC(5,2) NOT NULL,
+                                           reps                INTEGER NOT NULL,
+                                           done                BOOLEAN NOT NULL,
+                                           completed_at        TIMESTAMP WITHOUT TIME ZONE,
+                                           session_exercise_id BIGINT NOT NULL,
+
+                                           CONSTRAINT fk_strength_sets_session_exercise
+                                               FOREIGN KEY (session_exercise_id)
+                                                   REFERENCES strength_session_exercises(id)
+            );
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

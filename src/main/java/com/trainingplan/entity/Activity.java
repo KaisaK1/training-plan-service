@@ -20,10 +20,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Table(name = "activities")
 public class Activity extends BaseEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
     @Column(nullable = false, unique = true)
     private Long garminActivityId;
 

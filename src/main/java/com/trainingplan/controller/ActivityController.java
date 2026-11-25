@@ -15,10 +15,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@Tag(name = "Activities")
+@Tag(name = "Activity")
 @RequestMapping("/api/activities")
 @RequiredArgsConstructor
-public class ActivitiesController {
+public class ActivityController {
 
     private final ActivityService activityService;
 

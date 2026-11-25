@@ -1,7 +1,7 @@
 package com.trainingplan.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import lombok.*;
@@ -15,6 +15,10 @@ import org.springframework.data.annotation.CreatedDate;
 @MappedSuperclass
 @SuperBuilder
 public class BaseEntity implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     @Column(nullable = false)
     @CreatedDate
     private LocalDateTime createdAt;
