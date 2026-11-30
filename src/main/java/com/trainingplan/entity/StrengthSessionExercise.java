@@ -1,10 +1,7 @@
 package com.trainingplan.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.util.ArrayList;
@@ -31,6 +28,7 @@ public class StrengthSessionExercise extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Exercise exercise;
 
+    @Builder.Default
     @OneToMany(mappedBy = "sessionExercise", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("setNumber ASC")
     private List<StrengthSessionSet> sets = new ArrayList<>();

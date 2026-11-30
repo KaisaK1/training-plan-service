@@ -1,13 +1,12 @@
 package com.trainingplan.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -20,9 +19,6 @@ import java.util.UUID;
 public class StrengthSession extends BaseEntity {
     @Column(nullable = false)
     private UUID externalId;
-
-    @Column(nullable = false)
-    private String name;
 
     @Column(nullable = false)
     private LocalDateTime startedAt;
@@ -39,4 +35,8 @@ public class StrengthSession extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private StrengthPlan plan;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StrengthSessionExercise> exercises = new ArrayList<>();
 }

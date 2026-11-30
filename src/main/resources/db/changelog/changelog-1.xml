@@ -173,4 +173,18 @@
         </sql>
     </changeSet>
 
+    <changeSet id="27.11.2026" author="kaisa.karjus">
+        <sql>
+            ALTER TABLE strength_sessions DROP COLUMN name;
+        </sql>
+    </changeSet>
+
+    <changeSet id="27.11.2026-2" author="kaisa.karjus">
+        <sql>
+            CREATE UNIQUE INDEX uq_active_session_per_plan
+                ON strength_sessions (plan_id)
+                WHERE status = 'IN_PROGRESS';
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

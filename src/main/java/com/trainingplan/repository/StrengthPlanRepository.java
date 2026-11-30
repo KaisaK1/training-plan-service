@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface StrengthPlanRepository extends JpaRepository<StrengthPlan, String> {
     @Query("""
@@ -13,4 +15,6 @@ public interface StrengthPlanRepository extends JpaRepository<StrengthPlan, Stri
         LEFT JOIN FETCH sp.exercises
         """)
     List<StrengthPlan> findAllWithExercises();
+
+    Optional<StrengthPlan> findByExternalId(UUID externalId);
 }
