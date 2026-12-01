@@ -9,10 +9,10 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class GarminSyncScheduler {
 
-    private final GarminSyncService syncService;
+  private final GarminSyncService syncService;
 
-    @Scheduled(fixedDelayString = "${sync.interval-ms:3600000}")
-    public void syncGarminData() {
-        syncService.syncRecent();
-    }
+  @Scheduled(fixedDelayString = "${sync.interval-ms:3600000}")
+  public void syncGarminData() {
+    syncService.syncRecent();
+  }
 }

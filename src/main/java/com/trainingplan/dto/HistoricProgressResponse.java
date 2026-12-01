@@ -4,6 +4,4 @@ import java.time.LocalDate;
 import lombok.Builder;
 
 @Builder
-public record HistoricProgressResponse(
-        LocalDate weekStart,
-        Double totalTrainingSeconds) {}
+public record HistoricProgressResponse(LocalDate weekStart, Double totalTrainingSeconds) {}

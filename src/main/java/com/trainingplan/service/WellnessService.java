@@ -1,11 +1,11 @@
 package com.trainingplan.service;
 
-import java.time.*;
 import com.trainingplan.client.dto.GarminHrvResponse;
 import com.trainingplan.client.dto.GarminWellnessResponse;
 import com.trainingplan.entity.DailyWellness;
 import com.trainingplan.mapper.WellnessMapper;
 import com.trainingplan.repository.DailyWellnessRepository;
+import java.time.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,26 +14,21 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class WellnessService {
 
-    private final DailyWellnessRepository wellnessRepository;
+  private final DailyWellnessRepository wellnessRepository;
 
-    @Transactional
-    public void saveOrUpdate(
-            LocalDate date,
-            GarminWellnessResponse wellness,
-            GarminHrvResponse hrv
-    ) {
-        DailyWellness existing = wellnessRepository.findByDate(date)
-                .orElseGet(DailyWellness::new);
+  @Transactional
+  public void saveOrUpdate(LocalDate date, GarminWellnessResponse wellness, GarminHrvResponse hrv) {
+    DailyWellness existing = wellnessRepository.findByDate(date).orElseGet(DailyWellness::new);
 
-        DailyWellness mapped = WellnessMapper.mapToDailyWellness(hrv, wellness);
+    DailyWellness mapped = WellnessMapper.mapToDailyWellness(hrv, wellness);
 
-        mapped.setId(existing.getId());
+    mapped.setId(existing.getId());
 
-        if (existing.getId() != null) {
-            mapped.setCreatedAt(existing.getCreatedAt());
-        }
-
-        mapped.setUpdatedAt(LocalDateTime.now());
-        wellnessRepository.save(mapped);
+    if (existing.getId() != null) {
+      mapped.setCreatedAt(existing.getCreatedAt());
     }
+
+    mapped.setUpdatedAt(LocalDateTime.now());
+    wellnessRepository.save(mapped);
+  }
 }

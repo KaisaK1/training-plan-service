@@ -1,11 +1,10 @@
 package com.trainingplan.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 @Data
 @Entity
@@ -13,15 +12,12 @@ import java.time.Instant;
 @AllArgsConstructor
 @Table(name = "sync_state")
 public class SyncState {
-    @Id
-    private String entityType;
+  @Id private String entityType;
 
-    @Column
-    private Instant lastSuccessfulSyncAt;
+  @Column private Instant lastSuccessfulSyncAt;
 
-    @Column
-    private Instant lastAttemptAt;
+  @Column private Instant lastAttemptAt;
 
-    @Column(columnDefinition = "text")
-    private String lastError;
+  @Column(columnDefinition = "text")
+  private String lastError;
 }

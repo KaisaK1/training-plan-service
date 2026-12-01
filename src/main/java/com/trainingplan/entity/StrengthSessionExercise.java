@@ -1,12 +1,11 @@
 package com.trainingplan.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-import lombok.experimental.SuperBuilder;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Data
 @Entity
@@ -16,20 +15,20 @@ import java.util.UUID;
 @AllArgsConstructor
 @Table(name = "strength_session_exercises")
 public class StrengthSessionExercise extends BaseEntity {
-    @Column(nullable = false)
-    private UUID externalId;
+  @Column(nullable = false)
+  private UUID externalId;
 
-    @Column(nullable = false)
-    private Integer position;
+  @Column(nullable = false)
+  private Integer position;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private StrengthSession session;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  private StrengthSession session;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private Exercise exercise;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  private Exercise exercise;
 
-    @Builder.Default
-    @OneToMany(mappedBy = "sessionExercise", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("setNumber ASC")
-    private List<StrengthSessionSet> sets = new ArrayList<>();
+  @Builder.Default
+  @OneToMany(mappedBy = "sessionExercise", cascade = CascadeType.ALL, orphanRemoval = true)
+  @OrderBy("setNumber ASC")
+  private List<StrengthSessionSet> sets = new ArrayList<>();
 }

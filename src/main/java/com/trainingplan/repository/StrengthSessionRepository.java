@@ -2,19 +2,21 @@ package com.trainingplan.repository;
 
 import com.trainingplan.entity.SessionStatus;
 import com.trainingplan.entity.StrengthSession;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 public interface StrengthSessionRepository extends JpaRepository<StrengthSession, String> {
-    Optional<StrengthSession> findByExternalId(UUID externalId);
-    Optional<StrengthSession> findByPlanExternalIdAndStatus(UUID planExternalId, SessionStatus status);
+  Optional<StrengthSession> findByExternalId(UUID externalId);
 
-    @Query("""
+  Optional<StrengthSession> findByPlanExternalIdAndStatus(
+      UUID planExternalId, SessionStatus status);
+
+  @Query(
+      """
     SELECT s
     FROM StrengthSession s
     WHERE s.status = :status
@@ -25,9 +27,6 @@ public interface StrengthSessionRepository extends JpaRepository<StrengthSession
           WHERE a.strengthSession = s
       )
     """)
-    List<StrengthSession> findUnmatchedCompletedSessions(
-            LocalDateTime from,
-            LocalDateTime to,
-            SessionStatus status
-    );
+  List<StrengthSession> findUnmatchedCompletedSessions(
+      LocalDateTime from, LocalDateTime to, SessionStatus status);
 }

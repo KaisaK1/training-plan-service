@@ -1,12 +1,7 @@
 package com.trainingplan.dto;
 
+import java.math.BigDecimal;
 import lombok.Builder;
 
-import java.math.BigDecimal;
-
 @Builder
-public record UpdateStrengthSetRequest(
-        BigDecimal weightKg,
-        Integer reps,
-        Boolean completed
-) {}
+public record UpdateStrengthSetRequest(BigDecimal weightKg, Integer reps, Boolean completed) {}
