@@ -30,13 +30,13 @@ public class StrengthSession extends BaseEntity {
     @Column(nullable = false)
     private SessionStatus status;
 
-    @Column
-    private String garminActivityId;
-
     @ManyToOne(fetch = FetchType.LAZY)
     private StrengthPlan plan;
 
     @Builder.Default
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<StrengthSessionExercise> exercises = new ArrayList<>();
+
+    @OneToOne(mappedBy = "strengthSession")
+    private Activity activity;
 }

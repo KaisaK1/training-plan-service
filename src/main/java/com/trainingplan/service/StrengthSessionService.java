@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class StrengthSessionService {
     private final StrengthSessionRepository strengthSessionRepository;
     private final StrengthPlanService strengthPlanService;
+    private final ActivityMatchingService activityMatchingService;
 
     public StrengthSessionResponse getStrengthSessionResponse(UUID sessionExternalId) {
         StrengthSession session = getStrengthSession(sessionExternalId);
@@ -106,17 +107,15 @@ public class StrengthSessionService {
                 .findByExternalId(sessionExternalId)
                 .orElseThrow(() -> new EntityNotFoundException("Strength session not found"));
 
-        if (!SessionStatus.IN_PROGRESS.equals(session.getStatus())) {
-            throw new IllegalStateException(
-                    "Only an in-progress session can be finished"
-            );
+        if (session.getStatus() != SessionStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Only an in-progress session can be finished");
         }
 
         session.setStatus(SessionStatus.COMPLETED);
         session.setEndedAt(LocalDateTime.now());
 
-        StrengthSession savedSession = strengthSessionRepository.save(session);
+        activityMatchingService.match(session);
 
-        return StrengthSessionMapper.mapToStrengthSessionResponse(savedSession);
+        return StrengthSessionMapper.mapToStrengthSessionResponse(session);
     }
 }

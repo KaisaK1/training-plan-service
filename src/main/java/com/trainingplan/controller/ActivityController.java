@@ -1,5 +1,6 @@
 package com.trainingplan.controller;
 
+import com.trainingplan.dto.ActivityResponse;
 import com.trainingplan.dto.HistoricProgressResponse;
 import com.trainingplan.dto.WeeklySummaryResponse;
 import com.trainingplan.service.ActivityService;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -30,6 +32,11 @@ public class ActivityController {
     @GetMapping("/historic-progress")
     public ResponseEntity<List<HistoricProgressResponse>> getHistoricProgress() {
         return ResponseEntity.ok(activityService.getHistoricProgress());
+    }
+
+    @GetMapping("/start/{start}/end/{end}")
+    public ResponseEntity<List<ActivityResponse>> getActivitiesForTimeRange(@PathVariable LocalDateTime start, @PathVariable LocalDateTime end) {
+        return ResponseEntity.ok(activityService.getActivitiesForTimeRange(start, end));
     }
 }
 

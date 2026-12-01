@@ -1,11 +1,13 @@
 package com.trainingplan.mapper;
 
 import com.trainingplan.client.dto.GarminActivityResponse;
+import com.trainingplan.dto.ActivityResponse;
 import com.trainingplan.entity.Activity;
 import com.trainingplan.entity.ActivityType;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 public class ActivityMapper {
     public static Activity mapToActivity(GarminActivityResponse response) {
@@ -36,6 +38,30 @@ public class ActivityMapper {
                 .powerZoneSeconds(zones(response.pwrZone1(), response.pwrZone2(), response.pwrZone3(),  response.pwrZone4(), response.pwrZone5(),  response.pwrZone6(), response.pwrZone7()))
                 .createdAt(LocalDateTime.now())
                 .build();
+    }
+
+    public static ActivityResponse mapToActivityResponse(Activity activity) {
+        return ActivityResponse.builder()
+                .garminActivityId(String.valueOf(activity.getGarminActivityId()))
+                .activityType(activity.getActivityType())
+                .name(activity.getName())
+                .startTime(activity.getStartTime())
+                .duration(activity.getDuration())
+                .avgHeartRate(activity.getAvgHeartRate())
+                .maxHeartRate(activity.getMaxHeartRate())
+                .avgPower(activity.getAvgPower())
+                .avgSpeed(activity.getAvgSpeed())
+                .distance(activity.getDistance())
+                .secondsInHrZone(activity.getHrZoneSeconds())
+                .secondsInPwrZone(activity.getPowerZoneSeconds())
+                .endTime(activity.getEndTime())
+                .exercises(activity.getStrengthSession() != null ?
+                        StrengthSessionMapper.mapToExerciseResponseList(activity.getStrengthSession().getExercises()) : List.of())
+                .build();
+    }
+
+    public static List<ActivityResponse> mapToActivityResponseList(List<Activity> activities) {
+        return activities.stream().map(ActivityMapper::mapToActivityResponse).toList();
     }
 
     private static ActivityType mapActivityType(String key) {

@@ -94,4 +94,8 @@ public class Activity extends BaseEntity {
 
     @Column
     private BigDecimal intensityFactor;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "strength_session_id", unique = true)
+    private StrengthSession strengthSession;
 }

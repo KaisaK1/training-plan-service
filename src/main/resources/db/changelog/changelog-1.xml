@@ -187,4 +187,17 @@
         </sql>
     </changeSet>
 
+    <changeSet id="01.12.2026" author="kaisa.karjus">
+        <sql>
+            ALTER TABLE activities ADD COLUMN strength_session_id BIGINT;
+
+            ALTER TABLE activities ADD CONSTRAINT fk_activities_strength_session
+                FOREIGN KEY (strength_session_id) REFERENCES strength_sessions(id);
+
+            ALTER TABLE activities ADD CONSTRAINT uq_activities_strength_session UNIQUE (strength_session_id);
+
+            ALTER TABLE strength_sessions DROP COLUMN garmin_activity_id;
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

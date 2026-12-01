@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import com.trainingplan.client.dto.GarminActivityResponse;
+import com.trainingplan.dto.ActivityResponse;
 import com.trainingplan.dto.HistoricProgressResponse;
 import com.trainingplan.dto.WeeklySummaryResponse;
 import com.trainingplan.entity.Activity;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ActivityService {
 
     private final ActivityRepository activityRepository;
+    private final ActivityMatchingService activityMatchingService;
 
     public WeeklySummaryResponse getWeeklySummary(LocalDate weekStart) {
 
@@ -92,10 +94,11 @@ public class ActivityService {
         mapped.setId(activity.getId());
 
         activityRepository.save(mapped);
+
+        activityMatchingService.match(activity);
     }
 
     public List<HistoricProgressResponse> getHistoricProgress() {
-
         LocalDate currentMonday = LocalDate.now()
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 
@@ -129,5 +132,14 @@ public class ActivityService {
                             .build();
                 })
                 .toList();
+    }
+
+    public List<ActivityResponse> getActivitiesForTimeRange(LocalDateTime start, LocalDateTime end) {
+        if (start.isAfter(end)) {
+            throw new IllegalArgumentException("Start time must be before end time");
+        }
+
+        List<Activity> activities = activityRepository.findByStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(start, end);
+        return ActivityMapper.mapToActivityResponseList(activities);
     }
 }
