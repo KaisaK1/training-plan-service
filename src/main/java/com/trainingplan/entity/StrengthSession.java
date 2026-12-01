@@ -1,7 +1,7 @@
 package com.trainingplan.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -20,15 +20,15 @@ public class StrengthSession extends BaseEntity {
   private UUID externalId;
 
   @Column(nullable = false)
-  private LocalDateTime startedAt;
+  private Instant startedAt;
 
-  @Column private LocalDateTime endedAt;
+  @Column private Instant endedAt;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private SessionStatus status;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
   private StrengthPlan plan;
 
   @Builder.Default

@@ -2,9 +2,9 @@ package com.trainingplan.service;
 
 import com.trainingplan.dto.StrengthPlanResponse;
 import com.trainingplan.entity.StrengthPlan;
+import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.mapper.StrengthPlanMapper;
 import com.trainingplan.repository.StrengthPlanRepository;
-import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +24,6 @@ public class StrengthPlanService {
     return strengthPlanRepository
         .findByExternalId(planExternalId)
         .orElseThrow(
-            () -> new EntityNotFoundException("Strength plan not found: " + planExternalId));
+            () -> new ResourceNotFoundException("Strength plan not found: " + planExternalId));
   }
 }

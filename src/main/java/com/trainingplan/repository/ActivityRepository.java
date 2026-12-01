@@ -2,7 +2,7 @@ package com.trainingplan.repository;
 
 import com.trainingplan.entity.Activity;
 import com.trainingplan.entity.ActivityType;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,7 +12,7 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
   Optional<Activity> findByGarminActivityId(Long garminActivityId);
 
   List<Activity> findByStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
-      LocalDateTime start, LocalDateTime end);
+      Instant start, Instant end);
 
   @Query(
       """
@@ -23,5 +23,5 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
       AND a.strengthSession IS NULL
     """)
   List<Activity> findUnmatchedStrengthActivities(
-      LocalDateTime from, LocalDateTime to, ActivityType activityType);
+      Instant from, Instant to, ActivityType activityType);
 }

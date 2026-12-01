@@ -2,7 +2,7 @@ package com.trainingplan.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -33,7 +33,7 @@ public class StrengthSessionSet extends BaseEntity {
   @Column(nullable = false)
   private Boolean done;
 
-  @Column private LocalDateTime completedAt;
+  @Column private Instant completedAt;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   private StrengthSessionExercise sessionExercise;

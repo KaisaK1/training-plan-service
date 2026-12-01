@@ -33,9 +33,9 @@ public class ActivityService {
     }
 
     LocalDate nextWeek = weekStart.plusWeeks(1);
-    LocalDateTime from = weekStart.atStartOfDay();
-    LocalDateTime to = nextWeek.atStartOfDay();
-    LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+    Instant from = weekStart.atStartOfDay(ZoneOffset.UTC).toInstant();
+    Instant to = nextWeek.atStartOfDay(ZoneOffset.UTC).toInstant();
+    Instant now = Instant.now();
 
     if (to.isAfter(now)) {
       to = now;
@@ -98,25 +98,31 @@ public class ActivityService {
   }
 
   public List<HistoricProgressResponse> getHistoricProgress() {
+    ZoneOffset zone = ZoneOffset.UTC;
     LocalDate currentMonday =
-        LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate.now(zone).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 
     LocalDate from = currentMonday.minusWeeks(11);
     LocalDate to = currentMonday.plusWeeks(1);
 
+    Instant fromInstant = from.atStartOfDay(zone).toInstant();
+    Instant toInstant = to.atStartOfDay(zone).toInstant();
+
     List<Activity> activities =
         activityRepository.findByStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
-            from.atStartOfDay(), to.atStartOfDay());
+            fromInstant, toInstant);
 
     Map<LocalDate, Double> weeklyTotals =
         activities.stream()
             .collect(
                 Collectors.groupingBy(
-                    a ->
-                        a.getStartTime()
+                    activity ->
+                        activity
+                            .getStartTime()
+                            .atOffset(zone)
                             .toLocalDate()
                             .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)),
-                    Collectors.summingDouble(a -> a.getMovingTime().doubleValue())));
+                    Collectors.summingDouble(activity -> activity.getMovingTime().doubleValue())));
 
     return IntStream.range(0, 12)
         .mapToObj(
@@ -131,7 +137,7 @@ public class ActivityService {
         .toList();
   }
 
-  public List<ActivityResponse> getActivitiesForTimeRange(LocalDateTime start, LocalDateTime end) {
+  public List<ActivityResponse> getActivitiesForTimeRange(Instant start, Instant end) {
     if (start.isAfter(end)) {
       throw new IllegalArgumentException("Start time must be before end time");
     }

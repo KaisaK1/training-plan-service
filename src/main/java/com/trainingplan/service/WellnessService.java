@@ -28,7 +28,7 @@ public class WellnessService {
       mapped.setCreatedAt(existing.getCreatedAt());
     }
 
-    mapped.setUpdatedAt(LocalDateTime.now());
+    mapped.setUpdatedAt(Instant.now());
     wellnessRepository.save(mapped);
   }
 }

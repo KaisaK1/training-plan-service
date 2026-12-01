@@ -3,7 +3,7 @@ package com.trainingplan.mapper;
 import com.trainingplan.client.dto.GarminHrvResponse;
 import com.trainingplan.client.dto.GarminWellnessResponse;
 import com.trainingplan.entity.DailyWellness;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class WellnessMapper {
   public static DailyWellness mapToDailyWellness(
@@ -18,7 +18,7 @@ public class WellnessMapper {
         .bodyBatteryLow(wellness.bodyBatteryLow())
         .stressAvg(wellness.stressAvg())
         .steps(wellness.steps())
-        .createdAt(LocalDateTime.now())
+        .createdAt(Instant.now())
         .build();
   }
 }

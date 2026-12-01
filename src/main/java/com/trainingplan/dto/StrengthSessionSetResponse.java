@@ -8,7 +8,7 @@ import lombok.Builder;
 @Builder
 public record StrengthSessionSetResponse(
     @NotNull UUID externalId,
-    Integer setNumber,
-    BigDecimal weightKg,
-    Integer reps,
-    boolean completed) {}
+    @NotNull Integer setNumber,
+    @NotNull BigDecimal weightKg,
+    @NotNull Integer reps,
+    @NotNull boolean completed) {}

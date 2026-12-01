@@ -2,7 +2,7 @@ package com.trainingplan.repository;
 
 import com.trainingplan.entity.SessionStatus;
 import com.trainingplan.entity.StrengthSession;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,5 +28,5 @@ public interface StrengthSessionRepository extends JpaRepository<StrengthSession
       )
     """)
   List<StrengthSession> findUnmatchedCompletedSessions(
-      LocalDateTime from, LocalDateTime to, SessionStatus status);
+      Instant from, Instant to, SessionStatus status);
 }

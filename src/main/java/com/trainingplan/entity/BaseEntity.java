@@ -2,7 +2,7 @@ package com.trainingplan.entity;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -20,7 +20,7 @@ public class BaseEntity implements Serializable {
 
   @Column(nullable = false)
   @CreatedDate
-  private LocalDateTime createdAt;
+  private Instant createdAt;
 
-  @Column @UpdateTimestamp private LocalDateTime updatedAt;
+  @Column @UpdateTimestamp private Instant updatedAt;
 }

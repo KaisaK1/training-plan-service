@@ -2,7 +2,7 @@ package com.trainingplan.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -29,9 +29,9 @@ public class Activity extends BaseEntity {
   @Column private String name;
 
   @Column(nullable = false)
-  private LocalDateTime startTime;
+  private Instant startTime;
 
-  @Column private LocalDateTime endTime;
+  @Column private Instant endTime;
 
   @Column(nullable = false, precision = 10, scale = 1)
   private BigDecimal duration;

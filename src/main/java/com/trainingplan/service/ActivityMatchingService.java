@@ -6,7 +6,8 @@ import com.trainingplan.entity.SessionStatus;
 import com.trainingplan.entity.StrengthSession;
 import com.trainingplan.repository.ActivityRepository;
 import com.trainingplan.repository.StrengthSessionRepository;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,8 +27,8 @@ public class ActivityMatchingService {
       return;
     }
 
-    LocalDateTime from = activity.getStartTime().minusHours(1);
-    LocalDateTime to = activity.getStartTime().plusHours(1);
+    Instant from = activity.getStartTime().minus(1, ChronoUnit.HOURS);
+    Instant to = activity.getStartTime().plus(1, ChronoUnit.HOURS);
 
     List<StrengthSession> candidates =
         strengthSessionRepository.findUnmatchedCompletedSessions(from, to, SessionStatus.COMPLETED);
@@ -45,8 +46,8 @@ public class ActivityMatchingService {
       return;
     }
 
-    LocalDateTime from = session.getStartedAt().minusHours(1);
-    LocalDateTime to = session.getStartedAt().plusHours(1);
+    Instant from = session.getStartedAt().minus(1, ChronoUnit.HOURS);
+    Instant to = session.getStartedAt().plus(1, ChronoUnit.HOURS);
 
     List<Activity> candidates =
         activityRepository.findUnmatchedStrengthActivities(

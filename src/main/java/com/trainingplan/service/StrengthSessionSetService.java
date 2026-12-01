@@ -3,11 +3,11 @@ package com.trainingplan.service;
 import com.trainingplan.dto.StrengthSessionSetResponse;
 import com.trainingplan.dto.UpdateStrengthSetRequest;
 import com.trainingplan.entity.*;
+import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.mapper.StrengthSessionMapper;
 import com.trainingplan.repository.StrengthSessionSetRepository;
-import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -25,11 +25,7 @@ public class StrengthSessionSetService {
   public StrengthSessionSetResponse updateSet(
       UUID setExternalId, UpdateStrengthSetRequest request) {
 
-    StrengthSessionSet set =
-        strengthSessionSetRepository
-            .findByExternalId(setExternalId)
-            .orElseThrow(() -> new EntityNotFoundException("Set not found"));
-
+    StrengthSessionSet set = findSetByExternalId(setExternalId);
     validateSessionInProgress(set.getSessionExercise().getSession());
 
     if (request.weightKg() != null) {
@@ -42,20 +38,18 @@ public class StrengthSessionSetService {
 
     if (request.completed() != null) {
       set.setDone(request.completed());
-      set.setCompletedAt(request.completed() ? LocalDateTime.now() : null);
+      set.setCompletedAt(request.completed() ? Instant.now() : null);
     }
 
-    set.setUpdatedAt(LocalDateTime.now());
+    set.setUpdatedAt(Instant.now());
 
-    return StrengthSessionMapper.mapToStrengthSessionSetResponse(
-        strengthSessionSetRepository.save(set));
+    return StrengthSessionMapper.mapToStrengthSessionSetResponse(set);
   }
 
   @Transactional
   public StrengthSessionSetResponse addSet(UUID sessionExternalId, UUID exerciseExternalId) {
 
     StrengthSession session = strengthSessionService.getStrengthSession(sessionExternalId);
-
     validateSessionInProgress(session);
 
     StrengthSessionExercise sessionExercise =
@@ -68,15 +62,12 @@ public class StrengthSessionSetService {
 
     StrengthSessionSet lastSet = sets.isEmpty() ? null : sets.getLast();
 
-    StrengthSessionSet newSet = new StrengthSessionSet();
-    newSet.setSessionExercise(sessionExercise);
-    newSet.setSetNumber(sets.size() + 1);
-    newSet.setWeightKg(lastSet != null ? lastSet.getWeightKg() : BigDecimal.ZERO);
-    newSet.setReps(lastSet != null ? lastSet.getReps() : 0);
-    newSet.setDone(false);
-    newSet.setCompletedAt(null);
-    newSet.setCreatedAt(LocalDateTime.now());
-    newSet.setExternalId(UUID.randomUUID());
+    StrengthSessionSet newSet =
+        StrengthSessionMapper.mapToStrengthSessionSet(
+            sessionExercise,
+            sets.size() + 1,
+            lastSet != null ? lastSet.getWeightKg() : BigDecimal.ZERO,
+            lastSet != null ? lastSet.getReps() : 0);
 
     return StrengthSessionMapper.mapToStrengthSessionSetResponse(
         strengthSessionSetRepository.save(newSet));
@@ -85,19 +76,15 @@ public class StrengthSessionSetService {
   @Transactional
   public void removeSet(UUID setExternalId) {
 
-    StrengthSessionSet set =
-        strengthSessionSetRepository
-            .findByExternalId(setExternalId)
-            .orElseThrow(() -> new EntityNotFoundException("Set not found"));
+    StrengthSessionSet set = findSetByExternalId(setExternalId);
 
     validateSessionInProgress(set.getSessionExercise().getSession());
-
-    Long sessionExerciseId = set.getSessionExercise().getId();
 
     strengthSessionSetRepository.delete(set);
 
     List<StrengthSessionSet> remainingSets =
-        strengthSessionSetRepository.findAllBySessionExerciseIdOrderBySetNumber(sessionExerciseId);
+        strengthSessionSetRepository.findAllBySessionExerciseIdOrderBySetNumber(
+            set.getSessionExercise().getId());
 
     for (int i = 0; i < remainingSets.size(); i++) {
       StrengthSessionSet remainingSet = remainingSets.get(i);
@@ -108,8 +95,14 @@ public class StrengthSessionSetService {
   }
 
   private void validateSessionInProgress(StrengthSession session) {
-    if (!SessionStatus.IN_PROGRESS.equals(session.getStatus())) {
+    if (session.getStatus() != SessionStatus.IN_PROGRESS) {
       throw new IllegalStateException("Sets can only be modified while the session is in progress");
     }
+  }
+
+  private StrengthSessionSet findSetByExternalId(UUID setExternalId) {
+    return strengthSessionSetRepository
+        .findByExternalId(setExternalId)
+        .orElseThrow(() -> new ResourceNotFoundException("Set not found: " + setExternalId));
   }
 }

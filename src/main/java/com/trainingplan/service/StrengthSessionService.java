@@ -2,11 +2,10 @@ package com.trainingplan.service;
 
 import com.trainingplan.dto.StrengthSessionResponse;
 import com.trainingplan.entity.*;
+import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.mapper.StrengthSessionMapper;
 import com.trainingplan.repository.StrengthSessionRepository;
-import jakarta.persistence.EntityNotFoundException;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +28,8 @@ public class StrengthSessionService {
     return strengthSessionRepository
         .findByExternalId(sessionExternalId)
         .orElseThrow(
-            () -> new EntityNotFoundException("Strength session not found: " + sessionExternalId));
+            () ->
+                new ResourceNotFoundException("Strength session not found: " + sessionExternalId));
   }
 
   @Transactional
@@ -48,40 +48,19 @@ public class StrengthSessionService {
       return StrengthSessionMapper.mapToStrengthSessionResponse(existingSession.get());
     }
 
-    StrengthSession session =
-        StrengthSession.builder()
-            .externalId(UUID.randomUUID())
-            .plan(plan)
-            .startedAt(LocalDateTime.now())
-            .status(SessionStatus.IN_PROGRESS)
-            .createdAt(LocalDateTime.now())
-            .build();
+    StrengthSession session = StrengthSessionMapper.mapToStrengthSession(plan);
 
     for (StrengthPlanExercise planExercise : plan.getExercises()) {
       StrengthSessionExercise sessionExercise =
-          StrengthSessionExercise.builder()
-              .externalId(UUID.randomUUID())
-              .session(session)
-              .exercise(planExercise.getExercise())
-              .position(planExercise.getPosition())
-              .createdAt(LocalDateTime.now())
-              .build();
+          StrengthSessionMapper.mapToStrengthSessionExercise(planExercise, session);
 
       for (int setNumber = 1; setNumber <= planExercise.getTargetSets(); setNumber++) {
-
         StrengthSessionSet set =
-            StrengthSessionSet.builder()
-                .externalId(UUID.randomUUID())
-                .sessionExercise(sessionExercise)
-                .setNumber(setNumber)
-                .weightKg(
-                    planExercise.getTargetWeightKg() != null
-                        ? planExercise.getTargetWeightKg()
-                        : BigDecimal.ZERO)
-                .reps(planExercise.getTargetReps())
-                .done(false)
-                .createdAt(LocalDateTime.now())
-                .build();
+            StrengthSessionMapper.mapToStrengthSessionSet(
+                sessionExercise,
+                setNumber,
+                planExercise.getTargetWeightKg(),
+                planExercise.getTargetReps());
 
         sessionExercise.getSets().add(set);
       }
@@ -96,17 +75,14 @@ public class StrengthSessionService {
 
   @Transactional
   public StrengthSessionResponse finishSession(UUID sessionExternalId) {
-    StrengthSession session =
-        strengthSessionRepository
-            .findByExternalId(sessionExternalId)
-            .orElseThrow(() -> new EntityNotFoundException("Strength session not found"));
+    StrengthSession session = getStrengthSession(sessionExternalId);
 
     if (session.getStatus() != SessionStatus.IN_PROGRESS) {
       throw new IllegalStateException("Only an in-progress session can be finished");
     }
 
     session.setStatus(SessionStatus.COMPLETED);
-    session.setEndedAt(LocalDateTime.now());
+    session.setEndedAt(Instant.now());
 
     activityMatchingService.match(session);
 

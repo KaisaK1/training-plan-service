@@ -5,8 +5,8 @@ import com.trainingplan.dto.HistoricProgressResponse;
 import com.trainingplan.dto.WeeklySummaryResponse;
 import com.trainingplan.service.ActivityService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +36,7 @@ public class ActivityController {
 
   @GetMapping("/start/{start}/end/{end}")
   public ResponseEntity<List<ActivityResponse>> getActivitiesForTimeRange(
-      @PathVariable LocalDateTime start, @PathVariable LocalDateTime end) {
+      @PathVariable Instant start, @PathVariable Instant end) {
     return ResponseEntity.ok(activityService.getActivitiesForTimeRange(start, end));
   }
 }

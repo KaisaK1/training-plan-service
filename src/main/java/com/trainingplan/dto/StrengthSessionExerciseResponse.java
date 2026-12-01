@@ -10,5 +10,5 @@ public record StrengthSessionExerciseResponse(
     @NotNull UUID externalId,
     @NotNull UUID exerciseExternalId,
     @NotNull String exerciseName,
-    Integer position,
+    @NotNull Integer position,
     List<StrengthSessionSetResponse> sets) {}

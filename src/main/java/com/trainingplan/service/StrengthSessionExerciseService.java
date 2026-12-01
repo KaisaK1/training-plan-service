@@ -1,8 +1,8 @@
 package com.trainingplan.service;
 
 import com.trainingplan.entity.StrengthSessionExercise;
+import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.repository.StrengthSessionExerciseRepository;
-import jakarta.persistence.EntityNotFoundException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +16,10 @@ public class StrengthSessionExerciseService {
       UUID sessionExternalId, UUID exerciseExternalId) {
     return strengthSessionExerciseRepository
         .findBySessionExternalIdAndExerciseExternalId(sessionExternalId, exerciseExternalId)
-        .orElseThrow(() -> new EntityNotFoundException("Exercise not found in session"));
+        .orElseThrow(
+            () ->
+                new ResourceNotFoundException(
+                    "Exercise '%s' not found in session '%s'"
+                        .formatted(exerciseExternalId, sessionExternalId)));
   }
 }

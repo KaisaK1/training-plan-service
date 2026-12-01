@@ -4,7 +4,8 @@ import com.trainingplan.client.dto.GarminActivityResponse;
 import com.trainingplan.dto.ActivityResponse;
 import com.trainingplan.entity.Activity;
 import com.trainingplan.entity.ActivityType;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -49,7 +50,7 @@ public class ActivityMapper {
                 response.pwrZone5(),
                 response.pwrZone6(),
                 response.pwrZone7()))
-        .createdAt(LocalDateTime.now())
+        .createdAt(Instant.now())
         .build();
   }
 
@@ -59,7 +60,7 @@ public class ActivityMapper {
         .activityType(activity.getActivityType())
         .name(activity.getName())
         .startTime(activity.getStartTime())
-        .duration(activity.getDuration())
+        .movingTime(activity.getMovingTime())
         .avgHeartRate(activity.getAvgHeartRate())
         .maxHeartRate(activity.getMaxHeartRate())
         .avgPower(activity.getAvgPower())
@@ -116,11 +117,12 @@ public class ActivityMapper {
     return hasData ? out : null;
   }
 
-  private static LocalDateTime parseDateTime(String value) {
+  private static Instant parseDateTime(String value) {
     if (value == null || value.isBlank()) {
       return null;
     }
 
-    return LocalDateTime.parse(value, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+    return Instant.from(
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.UTC).parse(value));
   }
 }
