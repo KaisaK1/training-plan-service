@@ -58,4 +58,17 @@ public class StrengthSessionController {
     strengthSessionSetService.removeSet(setExternalId);
     return ResponseEntity.noContent().build();
   }
+
+  @PostMapping("/{sessionExternalId}/exercises/{exerciseExternalId}")
+  public ResponseEntity<StrengthSessionResponse> addExerciseToSession(
+      @PathVariable UUID sessionExternalId, @PathVariable UUID exerciseExternalId) {
+    return ResponseEntity.ok(
+        strengthSessionService.addExerciseToSession(sessionExternalId, exerciseExternalId));
+  }
+
+  @DeleteMapping("/{sessionExternalId}/exercises/{exerciseExternalId}")
+  public StrengthSessionResponse removeExerciseFromSession(
+      @PathVariable UUID sessionExternalId, @PathVariable UUID exerciseExternalId) {
+    return strengthSessionService.removeExerciseFromSession(sessionExternalId, exerciseExternalId);
+  }
 }

@@ -29,4 +29,10 @@ public class ExerciseService {
     }
     return exercises;
   }
+
+  public Exercise getExerciseByExternalId(UUID externalId) {
+    return exerciseRepository
+        .findByExternalId(externalId)
+        .orElseThrow(() -> new ResourceNotFoundException("Exercise not found: " + externalId));
+  }
 }

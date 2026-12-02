@@ -18,6 +18,7 @@ public class StrengthSessionService {
   private final StrengthSessionRepository strengthSessionRepository;
   private final StrengthPlanService strengthPlanService;
   private final ActivityMatchingService activityMatchingService;
+  private final ExerciseService exerciseService;
 
   public StrengthSessionResponse getStrengthSessionResponse(UUID sessionExternalId) {
     StrengthSession session = getStrengthSession(sessionExternalId);
@@ -87,5 +88,64 @@ public class StrengthSessionService {
     activityMatchingService.match(session);
 
     return StrengthSessionMapper.mapToStrengthSessionResponse(session);
+  }
+
+  @Transactional
+  public StrengthSessionResponse addExerciseToSession(
+      UUID sessionExternalId, UUID exerciseExternalId) {
+    StrengthSession session = getEditableSession(sessionExternalId);
+
+    Exercise exercise = exerciseService.getExerciseByExternalId(exerciseExternalId);
+
+    StrengthSessionExercise sessionExercise =
+        StrengthSessionExercise.builder()
+            .externalId(UUID.randomUUID())
+            .session(session)
+            .exercise(exercise)
+            .position(
+                session.getExercises().stream()
+                        .mapToInt(StrengthSessionExercise::getPosition)
+                        .max()
+                        .orElse(-1)
+                    + 1)
+            .createdAt(Instant.now())
+            .build();
+
+    session.getExercises().add(sessionExercise);
+
+    return StrengthSessionMapper.mapToStrengthSessionResponse(session);
+  }
+
+  @Transactional
+  public StrengthSessionResponse removeExerciseFromSession(
+      UUID sessionExternalId, UUID exerciseExternalId) {
+    StrengthSession session = getEditableSession(sessionExternalId);
+
+    StrengthSessionExercise sessionExercise =
+        session.getExercises().stream()
+            .filter(e -> e.getExercise().getExternalId().equals(exerciseExternalId))
+            .findFirst()
+            .orElseThrow(
+                () ->
+                    new ResourceNotFoundException(
+                        "Exercise not found in session: " + exerciseExternalId));
+
+    session.getExercises().remove(sessionExercise);
+
+    for (int i = 0; i < session.getExercises().size(); i++) {
+      session.getExercises().get(i).setPosition(i);
+    }
+
+    return StrengthSessionMapper.mapToStrengthSessionResponse(session);
+  }
+
+  private StrengthSession getEditableSession(UUID sessionExternalId) {
+    StrengthSession session = getStrengthSession(sessionExternalId);
+
+    if (session.getStatus() != SessionStatus.IN_PROGRESS) {
+      throw new IllegalStateException("Only an in-progress session can be edited");
+    }
+
+    return session;
   }
 }
