@@ -180,4 +180,25 @@
         </sql>
     </changeSet>
 
+    <changeSet id="02.12.2026" author="kaisa.karjus">
+        <sql>
+            CREATE TABLE races (
+                                            id                  BIGSERIAL CONSTRAINT pk_races PRIMARY KEY,
+                                            external_id         UUID DEFAULT uuid_generate_v4() UNIQUE NOT NULL,
+                                            name                VARCHAR(255) NOT NULL,
+                                            date                DATE NOT NULL,
+                                            type                VARCHAR(255) NOT NULL,
+                                            priority            VARCHAR(255) NOT NULL,
+                                            status              VARCHAR(255) NOT NULL,
+                                            distance            NUMERIC(12,2) NOT NULL,
+                                            goal_time           INTEGER,
+                                            location            VARCHAR(255),
+                                            notes               TEXT,
+                                            adapt_training_plan BOOLEAN NOT NULL DEFAULT FALSE,
+                                            created_at          TIMESTAMPTZ DEFAULT now() NOT NULL,
+                                            updated_at          TIMESTAMPTZ
+            );
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>
