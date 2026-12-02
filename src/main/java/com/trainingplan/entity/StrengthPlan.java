@@ -36,7 +36,7 @@ public class StrengthPlan extends BaseEntity {
   private PlanSource source;
 
   @Builder.Default
-  @OneToMany(mappedBy = "plan")
+  @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
   @OrderBy("position ASC")
   private List<StrengthPlanExercise> exercises = new ArrayList<>();
 }

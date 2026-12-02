@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@Tag(name = "Strength")
+@Tag(name = "Strength session")
 @RequestMapping("/api/strength-sessions")
 @RequiredArgsConstructor
 public class StrengthSessionController {
