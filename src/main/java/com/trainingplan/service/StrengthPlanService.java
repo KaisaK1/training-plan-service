@@ -65,4 +65,13 @@ public class StrengthPlanService {
 
     return StrengthPlanMapper.mapToStrengthPlanResponse(strengthPlanRepository.save(plan));
   }
+
+  @Transactional
+  public StrengthPlanResponse deactivateStrengthPlan(UUID planExternalId) {
+    StrengthPlan plan = getStrengthPlan(planExternalId);
+
+    plan.setActive(false);
+
+    return StrengthPlanMapper.mapToStrengthPlanResponse(plan);
+  }
 }

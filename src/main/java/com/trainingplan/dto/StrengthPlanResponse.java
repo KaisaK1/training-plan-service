@@ -6,4 +6,4 @@ import lombok.Builder;
 
 @Builder
 public record StrengthPlanResponse(
-    @NotNull UUID externalId, @NotNull String name, int exercisesCount) {}
+    @NotNull UUID externalId, @NotNull String name, int exercisesCount, @NotNull boolean active) {}

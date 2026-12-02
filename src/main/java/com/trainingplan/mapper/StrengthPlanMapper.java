@@ -16,6 +16,7 @@ public class StrengthPlanMapper {
         .externalId(strengthPlan.getExternalId())
         .name(strengthPlan.getName())
         .exercisesCount(strengthPlan.getExercises().size())
+        .active(strengthPlan.getActive())
         .build();
   }
 

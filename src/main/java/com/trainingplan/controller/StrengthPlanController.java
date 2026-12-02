@@ -6,6 +6,7 @@ import com.trainingplan.service.StrengthPlanService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,5 +30,11 @@ public class StrengthPlanController {
       @Valid @RequestBody StrengthPlanRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(strengthPlanService.createStrengthPlan(request));
+  }
+
+  @PatchMapping("/{planExternalId}/deactivate")
+  public ResponseEntity<StrengthPlanResponse> deactivateStrengthPlan(
+      @PathVariable UUID planExternalId) {
+    return ResponseEntity.ok(strengthPlanService.deactivateStrengthPlan(planExternalId));
   }
 }
