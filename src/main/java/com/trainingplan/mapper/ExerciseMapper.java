@@ -4,6 +4,7 @@ import com.trainingplan.dto.ExerciseRequest;
 import com.trainingplan.dto.ExerciseResponse;
 import com.trainingplan.entity.Exercise;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public class ExerciseMapper {
@@ -15,6 +16,10 @@ public class ExerciseMapper {
         .equipment(exercise.getEquipment())
         .description(exercise.getDescription())
         .build();
+  }
+
+  public static List<ExerciseResponse> mapToExerciseResponseList(List<Exercise> exercises) {
+    return exercises.stream().map(ExerciseMapper::mapToExerciseResponse).toList();
   }
 
   public static Exercise mapToExercise(ExerciseRequest request) {

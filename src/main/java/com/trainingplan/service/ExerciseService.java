@@ -35,4 +35,8 @@ public class ExerciseService {
         .findByExternalId(externalId)
         .orElseThrow(() -> new ResourceNotFoundException("Exercise not found: " + externalId));
   }
+
+  public List<ExerciseResponse> getExercises() {
+    return ExerciseMapper.mapToExerciseResponseList(exerciseRepository.findAll());
+  }
 }
