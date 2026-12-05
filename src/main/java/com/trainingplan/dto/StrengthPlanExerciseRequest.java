@@ -7,7 +7,9 @@ import lombok.Builder;
 
 @Builder
 public record StrengthPlanExerciseRequest(
+    UUID externalId,
     @NotNull UUID exerciseExternalId,
     Integer targetSets,
     Integer targetReps,
-    BigDecimal targetWeightKg) {}
+    BigDecimal targetWeightKg,
+    Integer position) {}

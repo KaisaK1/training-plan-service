@@ -25,6 +25,12 @@ public class StrengthPlanController {
     return ResponseEntity.ok(strengthPlanService.getStrengthPlans());
   }
 
+  @GetMapping("/{externalId}")
+  public ResponseEntity<StrengthPlanResponse> getStrengthPlanByExternalId(
+      @PathVariable UUID externalId) {
+    return ResponseEntity.ok(strengthPlanService.getStrengthPlanResponse(externalId));
+  }
+
   @PostMapping
   public ResponseEntity<StrengthPlanResponse> createStrengthPlan(
       @Valid @RequestBody StrengthPlanRequest request) {
@@ -32,9 +38,15 @@ public class StrengthPlanController {
         .body(strengthPlanService.createStrengthPlan(request));
   }
 
-  @PatchMapping("/{planExternalId}/deactivate")
+  @PatchMapping("/{externalId}/deactivate")
   public ResponseEntity<StrengthPlanResponse> deactivateStrengthPlan(
-      @PathVariable UUID planExternalId) {
-    return ResponseEntity.ok(strengthPlanService.deactivateStrengthPlan(planExternalId));
+      @PathVariable UUID externalId) {
+    return ResponseEntity.ok(strengthPlanService.deactivateStrengthPlan(externalId));
+  }
+
+  @PutMapping("/{externalId}")
+  public ResponseEntity<StrengthPlanResponse> updateStrengthPlan(
+      @PathVariable UUID externalId, @Valid @RequestBody StrengthPlanRequest request) {
+    return ResponseEntity.ok(strengthPlanService.updateStrengthPlan(externalId, request));
   }
 }

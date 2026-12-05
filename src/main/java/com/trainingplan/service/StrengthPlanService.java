@@ -9,8 +9,9 @@ import com.trainingplan.entity.StrengthPlanExercise;
 import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.mapper.StrengthPlanMapper;
 import com.trainingplan.repository.StrengthPlanRepository;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,10 @@ public class StrengthPlanService {
   public List<StrengthPlanResponse> getStrengthPlans() {
     List<StrengthPlan> plans = strengthPlanRepository.findAllWithExercises();
     return StrengthPlanMapper.mapToPlanResponseList(plans);
+  }
+
+  public StrengthPlanResponse getStrengthPlanResponse(UUID planExternalId) {
+    return StrengthPlanMapper.mapToStrengthPlanResponse(getStrengthPlan(planExternalId));
   }
 
   public StrengthPlan getStrengthPlan(UUID planExternalId) {
@@ -71,6 +76,66 @@ public class StrengthPlanService {
     StrengthPlan plan = getStrengthPlan(planExternalId);
 
     plan.setActive(false);
+
+    return StrengthPlanMapper.mapToStrengthPlanResponse(plan);
+  }
+
+  @Transactional
+  public StrengthPlanResponse updateStrengthPlan(UUID externalId, StrengthPlanRequest request) {
+    StrengthPlan plan = getStrengthPlan(externalId);
+
+    plan.setName(request.name());
+    plan.setDescription(request.description());
+
+    Map<UUID, StrengthPlanExercise> existingExercises =
+        plan.getExercises().stream()
+            .collect(Collectors.toMap(StrengthPlanExercise::getExternalId, Function.identity()));
+
+    Set<UUID> requestedExternalIds = new HashSet<>();
+
+    List<StrengthPlanExercise> updatedExercises = new ArrayList<>();
+
+    for (StrengthPlanExerciseRequest exerciseRequest : request.exerciseRequests()) {
+
+      StrengthPlanExercise planExercise;
+
+      if (exerciseRequest.externalId() != null) {
+
+        UUID exerciseId = exerciseRequest.externalId();
+
+        if (!requestedExternalIds.add(exerciseId)) {
+          throw new IllegalArgumentException("Duplicate plan exercise: " + exerciseId);
+        }
+
+        planExercise = existingExercises.get(exerciseId);
+
+        if (planExercise == null) {
+          throw new IllegalArgumentException(
+              "Exercise does not belong to this strength plan: " + exerciseId);
+        }
+
+      } else {
+        planExercise =
+            StrengthPlanExercise.builder().externalId(UUID.randomUUID()).plan(plan).build();
+      }
+
+      Exercise exercise =
+          exerciseService.getExerciseByExternalId(exerciseRequest.exerciseExternalId());
+
+      planExercise.setExercise(exercise);
+      planExercise.setPosition(exerciseRequest.position());
+      planExercise.setTargetSets(exerciseRequest.targetSets());
+      planExercise.setTargetReps(exerciseRequest.targetReps());
+      planExercise.setTargetWeightKg(exerciseRequest.targetWeightKg());
+
+      updatedExercises.add(planExercise);
+    }
+
+    // Synchronize the collection.
+    plan.getExercises().clear();
+    plan.getExercises().addAll(updatedExercises);
+
+    strengthPlanRepository.save(plan);
 
     return StrengthPlanMapper.mapToStrengthPlanResponse(plan);
   }

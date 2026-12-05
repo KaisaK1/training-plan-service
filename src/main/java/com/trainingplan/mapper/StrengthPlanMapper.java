@@ -1,6 +1,7 @@
 package com.trainingplan.mapper;
 
 import com.trainingplan.dto.StrengthPlanExerciseRequest;
+import com.trainingplan.dto.StrengthPlanExerciseResponse;
 import com.trainingplan.dto.StrengthPlanRequest;
 import com.trainingplan.dto.StrengthPlanResponse;
 import com.trainingplan.entity.PlanSource;
@@ -15,7 +16,7 @@ public class StrengthPlanMapper {
     return StrengthPlanResponse.builder()
         .externalId(strengthPlan.getExternalId())
         .name(strengthPlan.getName())
-        .exercisesCount(strengthPlan.getExercises().size())
+        .exercises(mapToPlanExerciseResponseList(strengthPlan.getExercises()))
         .active(strengthPlan.getActive())
         .build();
   }
@@ -43,5 +44,24 @@ public class StrengthPlanMapper {
         .targetWeightKg(request.targetWeightKg())
         .createdAt(Instant.now())
         .build();
+  }
+
+  public static StrengthPlanExerciseResponse mapToStrengthPlanExerciseResponse(
+      StrengthPlanExercise exercise) {
+    return StrengthPlanExerciseResponse.builder()
+        .externalId(exercise.getExternalId())
+        .exerciseExternalId(exercise.getExercise().getExternalId())
+        .name(exercise.getExercise().getName())
+        .position(exercise.getPosition())
+        .reps(exercise.getTargetReps())
+        .sets(exercise.getTargetSets())
+        .weightKg(exercise.getTargetWeightKg())
+        .muscleGroup(exercise.getExercise().getMuscleGroup())
+        .build();
+  }
+
+  public static List<StrengthPlanExerciseResponse> mapToPlanExerciseResponseList(
+      List<StrengthPlanExercise> exercises) {
+    return exercises.stream().map(StrengthPlanMapper::mapToStrengthPlanExerciseResponse).toList();
   }
 }
