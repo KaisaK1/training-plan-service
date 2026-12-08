@@ -9,6 +9,7 @@ import com.trainingplan.entity.StrengthPlanExercise;
 import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.mapper.StrengthPlanMapper;
 import com.trainingplan.repository.StrengthPlanRepository;
+import java.time.Instant;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -116,7 +117,11 @@ public class StrengthPlanService {
 
       } else {
         planExercise =
-            StrengthPlanExercise.builder().externalId(UUID.randomUUID()).plan(plan).build();
+            StrengthPlanExercise.builder()
+                .externalId(UUID.randomUUID())
+                .plan(plan)
+                .createdAt(Instant.now())
+                .build();
       }
 
       Exercise exercise =
@@ -131,7 +136,6 @@ public class StrengthPlanService {
       updatedExercises.add(planExercise);
     }
 
-    // Synchronize the collection.
     plan.getExercises().clear();
     plan.getExercises().addAll(updatedExercises);
 
