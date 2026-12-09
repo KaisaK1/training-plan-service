@@ -25,3 +25,6 @@ springdoc:
   api-docs:
     path: /api/docs
     enabled: ${SPRINGDOC_API_DOCS_ENABLED}
+
+security:
+  api-key: ${API_SECRET}
