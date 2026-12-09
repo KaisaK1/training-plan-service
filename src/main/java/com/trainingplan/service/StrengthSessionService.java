@@ -5,7 +5,10 @@ import com.trainingplan.entity.*;
 import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.mapper.StrengthSessionMapper;
 import com.trainingplan.repository.StrengthSessionRepository;
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,7 @@ public class StrengthSessionService {
   private final StrengthPlanService strengthPlanService;
   private final ActivityMatchingService activityMatchingService;
   private final ExerciseService exerciseService;
+  private final ExerciseRecordService exerciseRecordService;
 
   public StrengthSessionResponse getStrengthSessionResponse(UUID sessionExternalId) {
     StrengthSession session = getStrengthSession(sessionExternalId);
@@ -49,19 +53,26 @@ public class StrengthSessionService {
       return StrengthSessionMapper.mapToStrengthSessionResponse(existingSession.get());
     }
 
+    Map<UUID, BigDecimal> personalRecords =
+        exerciseRecordService.getMaxWeightsByExerciseId(
+            plan.getExercises().stream()
+                .map(planExercise -> planExercise.getExercise().getExternalId())
+                .toList());
+
     StrengthSession session = StrengthSessionMapper.mapToStrengthSession(plan);
 
     for (StrengthPlanExercise planExercise : plan.getExercises()) {
       StrengthSessionExercise sessionExercise =
           StrengthSessionMapper.mapToStrengthSessionExercise(planExercise, session);
 
+      BigDecimal startingWeight =
+          personalRecords.getOrDefault(
+              planExercise.getExercise().getExternalId(), planExercise.getTargetWeightKg());
+
       for (int setNumber = 1; setNumber <= planExercise.getTargetSets(); setNumber++) {
         StrengthSessionSet set =
             StrengthSessionMapper.mapToStrengthSessionSet(
-                sessionExercise,
-                setNumber,
-                planExercise.getTargetWeightKg(),
-                planExercise.getTargetReps());
+                sessionExercise, setNumber, startingWeight, planExercise.getTargetReps());
 
         sessionExercise.getSets().add(set);
       }
@@ -110,6 +121,19 @@ public class StrengthSessionService {
                     + 1)
             .createdAt(Instant.now())
             .build();
+
+    BigDecimal startingWeight =
+        exerciseRecordService
+            .getMaxWeightsByExerciseId(List.of(exercise.getExternalId()))
+            .getOrDefault(exercise.getExternalId(), BigDecimal.ZERO);
+
+    for (int setNumber = 1; setNumber <= 3; setNumber++) {
+      sessionExercise
+          .getSets()
+          .add(
+              StrengthSessionMapper.mapToStrengthSessionSet(
+                  sessionExercise, setNumber, startingWeight, 10));
+    }
 
     session.getExercises().add(sessionExercise);
 
