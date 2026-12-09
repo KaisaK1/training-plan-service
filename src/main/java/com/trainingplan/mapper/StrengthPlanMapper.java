@@ -9,20 +9,26 @@ import com.trainingplan.entity.StrengthPlan;
 import com.trainingplan.entity.StrengthPlanExercise;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class StrengthPlanMapper {
-  public static StrengthPlanResponse mapToStrengthPlanResponse(StrengthPlan strengthPlan) {
+  public static StrengthPlanResponse mapToStrengthPlanResponse(
+      StrengthPlan strengthPlan, UUID sessionExternalId) {
     return StrengthPlanResponse.builder()
         .externalId(strengthPlan.getExternalId())
         .name(strengthPlan.getName())
         .exercises(mapToPlanExerciseResponseList(strengthPlan.getExercises()))
         .active(strengthPlan.getActive())
+        .activeSessionExternalId(sessionExternalId)
         .build();
   }
 
-  public static List<StrengthPlanResponse> mapToPlanResponseList(List<StrengthPlan> plans) {
-    return plans.stream().map(StrengthPlanMapper::mapToStrengthPlanResponse).toList();
+  public static List<StrengthPlanResponse> mapToPlanResponseList(
+      List<StrengthPlan> plans, Map<Long, UUID> activeByPlanId) {
+    return plans.stream()
+        .map(plan -> mapToStrengthPlanResponse(plan, activeByPlanId.get(plan.getId())))
+        .toList();
   }
 
   public static StrengthPlan mapToStrengthPlan(StrengthPlanRequest request) {

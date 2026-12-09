@@ -10,4 +10,5 @@ public record StrengthPlanResponse(
     @NotNull UUID externalId,
     @NotNull String name,
     List<StrengthPlanExerciseResponse> exercises,
-    @NotNull boolean active) {}
+    @NotNull boolean active,
+    UUID activeSessionExternalId) {}

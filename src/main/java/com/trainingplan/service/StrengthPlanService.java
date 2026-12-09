@@ -22,14 +22,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class StrengthPlanService {
   private final StrengthPlanRepository strengthPlanRepository;
   private final ExerciseService exerciseService;
+  private final StrengthSessionQueryService strengthSessionQueryService;
 
   public List<StrengthPlanResponse> getStrengthPlans() {
     List<StrengthPlan> plans = strengthPlanRepository.findAllWithExercises();
-    return StrengthPlanMapper.mapToPlanResponseList(plans);
+    Map<Long, UUID> activeByPlanId = strengthSessionQueryService.getActiveSessionIdsByPlanId(plans);
+
+    return StrengthPlanMapper.mapToPlanResponseList(plans, activeByPlanId);
   }
 
   public StrengthPlanResponse getStrengthPlanResponse(UUID planExternalId) {
-    return StrengthPlanMapper.mapToStrengthPlanResponse(getStrengthPlan(planExternalId));
+    return StrengthPlanMapper.mapToStrengthPlanResponse(getStrengthPlan(planExternalId), null);
   }
 
   public StrengthPlan getStrengthPlan(UUID planExternalId) {
@@ -69,7 +72,7 @@ public class StrengthPlanService {
       plan.getExercises().add(planExercise);
     }
 
-    return StrengthPlanMapper.mapToStrengthPlanResponse(strengthPlanRepository.save(plan));
+    return StrengthPlanMapper.mapToStrengthPlanResponse(strengthPlanRepository.save(plan), null);
   }
 
   @Transactional
@@ -78,7 +81,7 @@ public class StrengthPlanService {
 
     plan.setActive(false);
 
-    return StrengthPlanMapper.mapToStrengthPlanResponse(plan);
+    return StrengthPlanMapper.mapToStrengthPlanResponse(plan, null);
   }
 
   @Transactional
@@ -141,6 +144,6 @@ public class StrengthPlanService {
 
     strengthPlanRepository.save(plan);
 
-    return StrengthPlanMapper.mapToStrengthPlanResponse(plan);
+    return StrengthPlanMapper.mapToStrengthPlanResponse(plan, null);
   }
 }
