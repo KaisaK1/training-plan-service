@@ -23,6 +23,7 @@ public class StrengthSessionService {
   private final ActivityMatchingService activityMatchingService;
   private final ExerciseService exerciseService;
   private final ExerciseRecordService exerciseRecordService;
+  private final StrengthSessionExerciseService strengthSessionExerciseService;
 
   public StrengthSessionResponse getStrengthSessionResponse(UUID sessionExternalId) {
     StrengthSession session = getStrengthSession(sessionExternalId);
@@ -30,27 +31,37 @@ public class StrengthSessionService {
   }
 
   public StrengthSession getStrengthSession(UUID sessionExternalId) {
-    return strengthSessionRepository
-        .findByExternalId(sessionExternalId)
-        .orElseThrow(
-            () ->
-                new ResourceNotFoundException("Strength session not found: " + sessionExternalId));
+    StrengthSession session =
+        strengthSessionRepository
+            .findByExternalIdWithDetails(sessionExternalId)
+            .orElseThrow(
+                () ->
+                    new ResourceNotFoundException(
+                        "Strength session not found: " + sessionExternalId));
+
+    strengthSessionExerciseService.findAllWithSetsBySessionExternalId(sessionExternalId);
+
+    return session;
   }
 
   @Transactional
   public StrengthSessionResponse startSession(UUID strengthPlanExternalId) {
+    Optional<StrengthSession> existingSession =
+        strengthSessionRepository.findInProgressWithDetails(
+            strengthPlanExternalId, SessionStatus.IN_PROGRESS);
+
+    if (existingSession.isPresent()) {
+      StrengthSession session = existingSession.get();
+
+      strengthSessionExerciseService.findAllWithSetsBySessionExternalId(session.getExternalId());
+
+      return StrengthSessionMapper.mapToStrengthSessionResponse(session);
+    }
+
     StrengthPlan plan = strengthPlanService.getStrengthPlan(strengthPlanExternalId);
 
     if (plan.getExercises().isEmpty()) {
       throw new IllegalArgumentException("Cannot start a session with an empty plan");
-    }
-
-    Optional<StrengthSession> existingSession =
-        strengthSessionRepository.findByPlanExternalIdAndStatus(
-            strengthPlanExternalId, SessionStatus.IN_PROGRESS);
-
-    if (existingSession.isPresent()) {
-      return StrengthSessionMapper.mapToStrengthSessionResponse(existingSession.get());
     }
 
     Map<UUID, BigDecimal> personalRecords =

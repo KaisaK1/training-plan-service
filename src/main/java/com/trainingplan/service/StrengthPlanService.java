@@ -37,7 +37,7 @@ public class StrengthPlanService {
 
   public StrengthPlan getStrengthPlan(UUID planExternalId) {
     return strengthPlanRepository
-        .findByExternalId(planExternalId)
+        .findByExternalIdWithExercises(planExternalId)
         .orElseThrow(
             () -> new ResourceNotFoundException("Strength plan not found: " + planExternalId));
   }

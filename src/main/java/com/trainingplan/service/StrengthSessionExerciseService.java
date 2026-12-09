@@ -22,4 +22,8 @@ public class StrengthSessionExerciseService {
                     "Exercise '%s' not found in session '%s'"
                         .formatted(exerciseExternalId, sessionExternalId)));
   }
+
+  public void findAllWithSetsBySessionExternalId(UUID sessionExternalId) {
+    strengthSessionExerciseRepository.findAllWithSetsBySessionExternalId(sessionExternalId);
+  }
 }
