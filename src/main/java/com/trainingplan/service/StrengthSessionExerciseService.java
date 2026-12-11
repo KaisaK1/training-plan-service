@@ -1,8 +1,10 @@
 package com.trainingplan.service;
 
+import com.trainingplan.entity.SessionStatus;
 import com.trainingplan.entity.StrengthSessionExercise;
 import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.repository.StrengthSessionExerciseRepository;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,5 +27,10 @@ public class StrengthSessionExerciseService {
 
   public void findAllWithSetsBySessionExternalId(UUID sessionExternalId) {
     strengthSessionExerciseRepository.findAllWithSetsBySessionExternalId(sessionExternalId);
+  }
+
+  public List<StrengthSessionExercise> findRecentByExercise(
+      UUID exerciseExternalId, SessionStatus status) {
+    return strengthSessionExerciseRepository.findRecentByExercise(exerciseExternalId, status);
   }
 }

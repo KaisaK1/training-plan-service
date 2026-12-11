@@ -1,5 +1,6 @@
 package com.trainingplan.repository;
 
+import com.trainingplan.entity.SessionStatus;
 import com.trainingplan.entity.StrengthSessionExercise;
 import java.util.List;
 import java.util.Optional;
@@ -22,4 +23,15 @@ public interface StrengthSessionExerciseRepository
       """)
   List<StrengthSessionExercise> findAllWithSetsBySessionExternalId(
       @Param("externalId") UUID externalId);
+
+  @Query(
+      """
+        SELECT se FROM StrengthSessionExercise se
+        JOIN se.session s
+        WHERE se.exercise.externalId = :exerciseExternalId
+          AND s.status = :status
+        ORDER BY s.startedAt DESC
+      """)
+  List<StrengthSessionExercise> findRecentByExercise(
+      @Param("exerciseExternalId") UUID exerciseExternalId, @Param("status") SessionStatus status);
 }

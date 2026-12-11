@@ -5,4 +5,4 @@ import lombok.Builder;
 
 @Builder
 public record ExerciseRequest(
-    @NotNull String name, String muscleGroup, String equipment, String description) {}
+    @NotNull String name, String muscleGroup, Equipment equipment, String description) {}

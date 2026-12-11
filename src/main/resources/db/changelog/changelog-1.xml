@@ -201,4 +201,12 @@
         </sql>
     </changeSet>
 
+    <changeSet id="10.12.2026" author="kaisa.karjus">
+        <sql>
+            ALTER TABLE strength_session_exercises
+                ADD COLUMN suggestion         VARCHAR(255),
+                ADD COLUMN previous_weight_kg NUMERIC(5,2);
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

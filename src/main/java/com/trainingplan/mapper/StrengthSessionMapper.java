@@ -30,6 +30,8 @@ public class StrengthSessionMapper {
         .exerciseName(exercise.getExercise().getName())
         .position(exercise.getPosition())
         .sets(mapToSetList(exercise.getSets()))
+        .previousWeightKg(exercise.getPreviousWeightKg())
+        .suggestionType(exercise.getSuggestion())
         .build();
   }
 

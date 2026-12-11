@@ -1,5 +1,6 @@
 package com.trainingplan.mapper;
 
+import com.trainingplan.dto.Equipment;
 import com.trainingplan.dto.ExerciseRequest;
 import com.trainingplan.dto.ExerciseResponse;
 import com.trainingplan.entity.Exercise;
@@ -13,7 +14,7 @@ public class ExerciseMapper {
         .externalId(exercise.getExternalId())
         .name(exercise.getName())
         .muscleGroup(exercise.getMuscleGroup())
-        .equipment(exercise.getEquipment())
+        .equipment(mapEquipment(exercise.getEquipment()))
         .description(exercise.getDescription())
         .build();
   }
@@ -27,9 +28,17 @@ public class ExerciseMapper {
         .externalId(UUID.randomUUID())
         .name(request.name())
         .muscleGroup(request.muscleGroup())
-        .equipment(request.equipment())
+        .equipment(request.equipment() != null ? request.equipment().name() : null)
         .description(request.description())
         .createdAt(Instant.now())
         .build();
+  }
+
+  private static Equipment mapEquipment(String equipment) {
+    if (equipment == null || equipment.isBlank()) {
+      return null;
+    }
+
+    return Equipment.valueOf(equipment.trim().toUpperCase().replace(" ", "_"));
   }
 }

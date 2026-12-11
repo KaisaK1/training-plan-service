@@ -9,5 +9,5 @@ public record ExerciseResponse(
     @NotNull UUID externalId,
     @NotNull String name,
     String muscleGroup,
-    String equipment,
+    Equipment equipment,
     String description) {}
