@@ -1,11 +1,10 @@
 package com.trainingplan.controller;
 
-import com.trainingplan.dto.StrengthSessionResponse;
-import com.trainingplan.dto.StrengthSessionSetResponse;
-import com.trainingplan.dto.UpdateStrengthSetRequest;
+import com.trainingplan.dto.*;
 import com.trainingplan.service.StrengthSessionService;
 import com.trainingplan.service.StrengthSessionSetService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,6 +24,20 @@ public class StrengthSessionController {
   public ResponseEntity<StrengthSessionResponse> getStrengthSession(
       @PathVariable UUID sessionExternalId) {
     return ResponseEntity.ok(strengthSessionService.getStrengthSessionResponse(sessionExternalId));
+  }
+
+  @GetMapping("/{sessionExternalId}/details")
+  public ResponseEntity<StrengthSessionResponse> getStrengthSessionWithDetails(
+      @PathVariable UUID sessionExternalId) {
+    return ResponseEntity.ok(
+        strengthSessionService.getStrengthSessionDetailsResponse(sessionExternalId));
+  }
+
+  @GetMapping("/{strengthPlanExternalId}/recent")
+  public ResponseEntity<List<StrengthSessionResponse>> getRecentSessions(
+      @PathVariable UUID strengthPlanExternalId, @RequestParam(defaultValue = "5") int limit) {
+    return ResponseEntity.ok(
+        strengthSessionService.getRecentSessions(strengthPlanExternalId, limit));
   }
 
   @PostMapping("/{strengthPlanExternalId}/start")
@@ -67,8 +80,22 @@ public class StrengthSessionController {
   }
 
   @DeleteMapping("/{sessionExternalId}/exercises/{exerciseExternalId}")
-  public StrengthSessionResponse removeExerciseFromSession(
+  public ResponseEntity<StrengthSessionResponse> removeExerciseFromSession(
       @PathVariable UUID sessionExternalId, @PathVariable UUID exerciseExternalId) {
-    return strengthSessionService.removeExerciseFromSession(sessionExternalId, exerciseExternalId);
+    return ResponseEntity.ok(
+        strengthSessionService.removeExerciseFromSession(sessionExternalId, exerciseExternalId));
+  }
+
+  @PutMapping("/{sessionExternalId}")
+  public ResponseEntity<StrengthSessionResponse> updateNotes(
+      @PathVariable UUID sessionExternalId, @RequestBody StrengthSessionUpdateRequest request) {
+    return ResponseEntity.ok(
+        strengthSessionService.updateNotes(sessionExternalId, request.notes()));
+  }
+
+  @DeleteMapping("/{sessionExternalId}")
+  public ResponseEntity<Void> deleteSession(@PathVariable UUID sessionExternalId) {
+    strengthSessionService.deleteSession(sessionExternalId);
+    return ResponseEntity.noContent().build();
   }
 }

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import lombok.Builder;
 
 @Builder
@@ -22,4 +23,5 @@ public record ActivityResponse(
     Integer[] secondsInPwrZone,
     @NotNull Instant startTime,
     Instant endTime,
-    List<StrengthSessionExerciseResponse> exercises) {}
+    List<StrengthSessionExerciseResponse> exercises,
+    UUID strengthSessionExternalId) {}

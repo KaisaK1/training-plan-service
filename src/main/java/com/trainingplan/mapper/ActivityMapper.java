@@ -74,6 +74,10 @@ public class ActivityMapper {
                 ? StrengthSessionMapper.mapToExerciseResponseList(
                     activity.getStrengthSession().getExercises())
                 : List.of())
+        .strengthSessionExternalId(
+            activity.getStrengthSession() != null
+                ? activity.getStrengthSession().getExternalId()
+                : null)
         .build();
   }
 

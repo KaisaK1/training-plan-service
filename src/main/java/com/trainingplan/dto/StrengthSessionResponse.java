@@ -15,4 +15,5 @@ public record StrengthSessionResponse(
     @NotNull SessionStatus status,
     @NotNull Instant startedAt,
     Instant endedAt,
-    List<StrengthSessionExerciseResponse> exercises) {}
+    List<StrengthSessionExerciseResponse> exercises,
+    String notes) {}

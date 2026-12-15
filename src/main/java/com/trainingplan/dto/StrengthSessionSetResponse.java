@@ -11,4 +11,6 @@ public record StrengthSessionSetResponse(
     @NotNull Integer setNumber,
     @NotNull BigDecimal weightKg,
     @NotNull Integer reps,
-    @NotNull boolean completed) {}
+    @NotNull boolean completed,
+    BigDecimal previousWeightKg,
+    Integer previousReps) {}

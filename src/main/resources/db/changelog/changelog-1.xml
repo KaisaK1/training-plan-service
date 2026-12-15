@@ -209,4 +209,32 @@
         </sql>
     </changeSet>
 
+    <changeSet id="15.12.2026" author="kaisa.karjus">
+        <sql>
+            ALTER TABLE strength_sessions ADD COLUMN notes VARCHAR(500)
+        </sql>
+    </changeSet>
+
+    <changeSet id="15.12.2026-1" author="kaisa.karjus">
+        <sql>
+            ALTER TABLE strength_sets
+            DROP CONSTRAINT fk_strength_sets_session_exercise;
+
+            ALTER TABLE strength_sets
+                ADD CONSTRAINT fk_strength_sets_session_exercise
+                    FOREIGN KEY (session_exercise_id)
+                        REFERENCES strength_session_exercises(id)
+                        ON DELETE CASCADE;
+
+            ALTER TABLE strength_session_exercises
+            DROP CONSTRAINT fk_strength_session_exercises_session;
+
+            ALTER TABLE strength_session_exercises
+                ADD CONSTRAINT fk_strength_session_exercises_session
+                    FOREIGN KEY (session_id)
+                        REFERENCES strength_sessions(id)
+                        ON DELETE CASCADE;
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

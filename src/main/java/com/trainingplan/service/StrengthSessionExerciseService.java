@@ -7,6 +7,7 @@ import com.trainingplan.repository.StrengthSessionExerciseRepository;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -32,5 +33,11 @@ public class StrengthSessionExerciseService {
   public List<StrengthSessionExercise> findRecentByExercise(
       UUID exerciseExternalId, SessionStatus status) {
     return strengthSessionExerciseRepository.findRecentByExercise(exerciseExternalId, status);
+  }
+
+  public List<StrengthSessionExercise> findPreviousCompletedExercise(
+      UUID exerciseExternalId, UUID sessionExternalId) {
+    return strengthSessionExerciseRepository.findPreviousCompletedExercise(
+        exerciseExternalId, sessionExternalId, SessionStatus.COMPLETED, PageRequest.of(0, 1));
   }
 }

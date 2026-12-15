@@ -37,4 +37,6 @@ public class StrengthSession extends BaseEntity {
 
   @OneToOne(mappedBy = "strengthSession")
   private Activity activity;
+
+  @Column private String notes;
 }

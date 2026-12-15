@@ -8,9 +8,13 @@ import com.trainingplan.mapper.StrengthSessionMapper;
 import com.trainingplan.repository.StrengthSessionRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +27,40 @@ public class StrengthSessionService {
   private final ExerciseService exerciseService;
   private final StrengthSessionExerciseService strengthSessionExerciseService;
   private final StrengthProgressionService strengthProgressionService;
+  private final ActivityService activityService;
 
   public StrengthSessionResponse getStrengthSessionResponse(UUID sessionExternalId) {
     StrengthSession session = getStrengthSession(sessionExternalId);
     return StrengthSessionMapper.mapToStrengthSessionResponse(session);
+  }
+
+  public StrengthSessionResponse getStrengthSessionDetailsResponse(UUID sessionExternalId) {
+    StrengthSession session = getStrengthSession(sessionExternalId);
+
+    Map<UUID, Map<Integer, StrengthSessionSet>> previousSets = new HashMap<>();
+
+    for (StrengthSessionExercise exercise : session.getExercises()) {
+      UUID exerciseExternalId = exercise.getExercise().getExternalId();
+
+      List<StrengthSessionExercise> previous =
+          strengthSessionExerciseService.findPreviousCompletedExercise(
+              exerciseExternalId, sessionExternalId);
+
+      if (!previous.isEmpty()) {
+        Map<Integer, StrengthSessionSet> setsByNumber =
+            previous.getFirst().getSets().stream()
+                .filter(StrengthSessionSet::getDone)
+                .collect(
+                    Collectors.toMap(
+                        StrengthSessionSet::getSetNumber,
+                        Function.identity(),
+                        (first, _) -> first));
+
+        previousSets.put(exerciseExternalId, setsByNumber);
+      }
+    }
+
+    return StrengthSessionMapper.mapToStrengthSessionResponse(session, previousSets);
   }
 
   public StrengthSession getStrengthSession(UUID sessionExternalId) {
@@ -179,5 +213,32 @@ public class StrengthSessionService {
     }
 
     return session;
+  }
+
+  public List<StrengthSessionResponse> getRecentSessions(UUID planExternalId, int limit) {
+    Pageable pageable = PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "startedAt"));
+
+    var sessions =
+        strengthSessionRepository.findCompletedSessionsWithExercisesAndSets(
+            planExternalId, SessionStatus.COMPLETED, pageable);
+    return StrengthSessionMapper.mapToStrengthSessionResponseList(sessions);
+  }
+
+  public StrengthSessionResponse updateNotes(UUID externalId, String notes) {
+    StrengthSession session = getStrengthSession(externalId);
+    session.setNotes(notes);
+    strengthSessionRepository.save(session);
+    return StrengthSessionMapper.mapToStrengthSessionResponse(session);
+  }
+
+  @Transactional
+  public void deleteSession(UUID externalId) {
+    StrengthSession session = getStrengthSession(externalId);
+
+    activityService
+        .getActivityByStrengthSessionExternalId(externalId)
+        .ifPresent(activity -> activity.setStrengthSession(null));
+
+    strengthSessionRepository.delete(session);
   }
 }

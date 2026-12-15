@@ -32,7 +32,11 @@ public class StrengthPlanService {
   }
 
   public StrengthPlanResponse getStrengthPlanResponse(UUID planExternalId) {
-    return StrengthPlanMapper.mapToStrengthPlanResponse(getStrengthPlan(planExternalId), null);
+    var plan = getStrengthPlan(planExternalId);
+    Map<Long, UUID> activeByPlanId =
+        strengthSessionQueryService.getActiveSessionIdsByPlanId(List.of(plan));
+    return StrengthPlanMapper.mapToStrengthPlanResponse(
+        getStrengthPlan(planExternalId), activeByPlanId.get(plan.getId()));
   }
 
   public StrengthPlan getStrengthPlan(UUID planExternalId) {

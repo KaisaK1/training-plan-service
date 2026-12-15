@@ -10,9 +10,7 @@ import com.trainingplan.mapper.ActivityMapper;
 import com.trainingplan.repository.ActivityRepository;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
@@ -146,5 +144,9 @@ public class ActivityService {
         activityRepository.findByStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
             start, end);
     return ActivityMapper.mapToActivityResponseList(activities);
+  }
+
+  public Optional<Activity> getActivityByStrengthSessionExternalId(UUID strengthSessionExternalId) {
+    return activityRepository.findByStrengthSessionExternalId(strengthSessionExternalId);
   }
 }

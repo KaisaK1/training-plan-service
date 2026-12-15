@@ -5,6 +5,7 @@ import com.trainingplan.entity.ActivityType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -24,4 +25,6 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     """)
   List<Activity> findUnmatchedStrengthActivities(
       Instant from, Instant to, ActivityType activityType);
+
+  Optional<Activity> findByStrengthSessionExternalId(UUID strengthSessionExternalId);
 }

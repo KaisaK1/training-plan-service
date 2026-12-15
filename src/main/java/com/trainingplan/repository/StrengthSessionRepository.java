@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -63,4 +64,18 @@ public interface StrengthSessionRepository extends JpaRepository<StrengthSession
       """)
   Optional<StrengthSession> findInProgressWithDetails(
       @Param("planExternalId") UUID planExternalId, @Param("status") SessionStatus status);
+
+  @Query(
+      """
+        SELECT DISTINCT s
+        FROM StrengthSession s
+        LEFT JOIN FETCH s.exercises
+        WHERE s.plan.externalId = :planExternalId
+          AND s.status = :status
+        ORDER BY s.startedAt DESC
+      """)
+  List<StrengthSession> findCompletedSessionsWithExercisesAndSets(
+      @Param("planExternalId") UUID planExternalId,
+      @Param("status") SessionStatus status,
+      Pageable pageable);
 }

@@ -1,16 +1,16 @@
 package com.trainingplan.mapper;
 
-import com.trainingplan.dto.StrengthSessionExerciseResponse;
-import com.trainingplan.dto.StrengthSessionResponse;
-import com.trainingplan.dto.StrengthSessionSetResponse;
+import com.trainingplan.dto.*;
 import com.trainingplan.entity.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class StrengthSessionMapper {
-  public static StrengthSessionResponse mapToStrengthSessionResponse(StrengthSession session) {
+  public static StrengthSessionResponse mapToStrengthSessionResponse(
+      StrengthSession session, Map<UUID, Map<Integer, StrengthSessionSet>> previousSets) {
     return StrengthSessionResponse.builder()
         .externalId(session.getExternalId())
         .strengthPlanExternalId(session.getPlan().getExternalId())
@@ -18,42 +18,73 @@ public class StrengthSessionMapper {
         .status(session.getStatus())
         .startedAt(session.getStartedAt())
         .endedAt(session.getEndedAt())
-        .exercises(mapToExerciseResponseList(session.getExercises()))
+        .exercises(mapToExerciseResponseList(session.getExercises(), previousSets))
+        .notes(session.getNotes())
         .build();
   }
 
+  public static StrengthSessionResponse mapToStrengthSessionResponse(StrengthSession session) {
+    return mapToStrengthSessionResponse(session, Map.of());
+  }
+
+  public static List<StrengthSessionResponse> mapToStrengthSessionResponseList(
+      List<StrengthSession> sessions) {
+    return sessions.stream().map(StrengthSessionMapper::mapToStrengthSessionResponse).toList();
+  }
+
+  public static List<StrengthSessionExerciseResponse> mapToExerciseResponseList(
+      List<StrengthSessionExercise> exercises,
+      Map<UUID, Map<Integer, StrengthSessionSet>> previousSets) {
+    return exercises.stream()
+        .map(
+            exercise ->
+                mapToStrengthSessionExerciseResponse(
+                    exercise,
+                    previousSets.getOrDefault(exercise.getExercise().getExternalId(), Map.of())))
+        .toList();
+  }
+
+  public static List<StrengthSessionExerciseResponse> mapToExerciseResponseList(
+      List<StrengthSessionExercise> exercises) {
+    return mapToExerciseResponseList(exercises, Map.of());
+  }
+
   public static StrengthSessionExerciseResponse mapToStrengthSessionExerciseResponse(
-      StrengthSessionExercise exercise) {
+      StrengthSessionExercise exercise, Map<Integer, StrengthSessionSet> previousSets) {
     return StrengthSessionExerciseResponse.builder()
         .externalId(exercise.getExternalId())
         .exerciseExternalId(exercise.getExercise().getExternalId())
         .exerciseName(exercise.getExercise().getName())
+        .muscleGroup(exercise.getExercise().getMuscleGroup())
         .position(exercise.getPosition())
-        .sets(mapToSetList(exercise.getSets()))
+        .sets(mapToSetList(exercise.getSets(), previousSets))
         .previousWeightKg(exercise.getPreviousWeightKg())
         .suggestionType(exercise.getSuggestion())
         .build();
   }
 
-  public static List<StrengthSessionExerciseResponse> mapToExerciseResponseList(
-      List<StrengthSessionExercise> exercises) {
-    return exercises.stream()
-        .map(StrengthSessionMapper::mapToStrengthSessionExerciseResponse)
+  public static List<StrengthSessionSetResponse> mapToSetList(
+      List<StrengthSessionSet> sets, Map<Integer, StrengthSessionSet> previousSets) {
+    return sets.stream()
+        .map(set -> mapToStrengthSessionSetResponse(set, previousSets.get(set.getSetNumber())))
         .toList();
   }
 
-  public static StrengthSessionSetResponse mapToStrengthSessionSetResponse(StrengthSessionSet set) {
+  public static StrengthSessionSetResponse mapToStrengthSessionSetResponse(
+      StrengthSessionSet set, StrengthSessionSet previousSet) {
     return StrengthSessionSetResponse.builder()
         .externalId(set.getExternalId())
         .setNumber(set.getSetNumber())
         .weightKg(set.getWeightKg())
         .reps(set.getReps())
         .completed(set.getDone())
+        .previousWeightKg(previousSet != null ? previousSet.getWeightKg() : null)
+        .previousReps(previousSet != null ? previousSet.getReps() : null)
         .build();
   }
 
-  public static List<StrengthSessionSetResponse> mapToSetList(List<StrengthSessionSet> sets) {
-    return sets.stream().map(StrengthSessionMapper::mapToStrengthSessionSetResponse).toList();
+  public static StrengthSessionSetResponse mapToStrengthSessionSetResponse(StrengthSessionSet set) {
+    return mapToStrengthSessionSetResponse(set, null);
   }
 
   public static StrengthSessionSet mapToStrengthSessionSet(
