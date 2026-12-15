@@ -1,6 +1,7 @@
 package com.trainingplan.service;
 
 import com.trainingplan.entity.SessionStatus;
+import com.trainingplan.entity.StrengthSession;
 import com.trainingplan.entity.StrengthSessionExercise;
 import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.repository.StrengthSessionExerciseRepository;
@@ -36,8 +37,12 @@ public class StrengthSessionExerciseService {
   }
 
   public List<StrengthSessionExercise> findPreviousCompletedExercise(
-      UUID exerciseExternalId, UUID sessionExternalId) {
+      UUID exerciseExternalId, StrengthSession session) {
     return strengthSessionExerciseRepository.findPreviousCompletedExercise(
-        exerciseExternalId, sessionExternalId, SessionStatus.COMPLETED, PageRequest.of(0, 1));
+        exerciseExternalId,
+        session.getExternalId(),
+        session.getStartedAt(),
+        SessionStatus.COMPLETED,
+        PageRequest.of(0, 1));
   }
 }

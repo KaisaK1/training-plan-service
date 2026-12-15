@@ -2,6 +2,7 @@ package com.trainingplan.repository;
 
 import com.trainingplan.entity.SessionStatus;
 import com.trainingplan.entity.StrengthSessionExercise;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -44,6 +45,7 @@ public interface StrengthSessionExerciseRepository
           AND previousExercise.session.externalId <> :currentSessionExternalId
           AND previousExercise.session.status = :status
           AND previousExercise.session.endedAt IS NOT NULL
+          AND previousExercise.session.endedAt < :currentSessionStartedAt
           AND EXISTS (
               SELECT 1
               FROM StrengthSessionSet previousSet
@@ -55,6 +57,7 @@ public interface StrengthSessionExerciseRepository
   List<StrengthSessionExercise> findPreviousCompletedExercise(
       @Param("exerciseExternalId") UUID exerciseExternalId,
       @Param("currentSessionExternalId") UUID currentSessionExternalId,
+      @Param("currentSessionStartedAt") Instant currentSessionStartedAt,
       @Param("status") SessionStatus status,
       Pageable pageable);
 }

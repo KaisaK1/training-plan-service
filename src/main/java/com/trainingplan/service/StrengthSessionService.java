@@ -43,8 +43,7 @@ public class StrengthSessionService {
       UUID exerciseExternalId = exercise.getExercise().getExternalId();
 
       List<StrengthSessionExercise> previous =
-          strengthSessionExerciseService.findPreviousCompletedExercise(
-              exerciseExternalId, sessionExternalId);
+          strengthSessionExerciseService.findPreviousCompletedExercise(exerciseExternalId, session);
 
       if (!previous.isEmpty()) {
         Map<Integer, StrengthSessionSet> setsByNumber =
