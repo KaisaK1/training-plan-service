@@ -1,6 +1,8 @@
 package com.trainingplan.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -27,4 +29,11 @@ public class Exercise extends BaseEntity {
   @Column private String equipment;
 
   @Column private String description;
+
+  @Column(precision = 5, scale = 2)
+  private BigDecimal prWeightKg;
+
+  @Column private Integer prReps;
+
+  @Column private Date prAchievedAt;
 }

@@ -39,4 +39,8 @@ public class ExerciseService {
   public List<ExerciseResponse> getExercises() {
     return ExerciseMapper.mapToExerciseResponseList(exerciseRepository.findAll());
   }
+
+  public void recalculatePrs(List<UUID> exerciseExternalIds) {
+    exerciseRepository.recalculatePrs(exerciseExternalIds);
+  }
 }

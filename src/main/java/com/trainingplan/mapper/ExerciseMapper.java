@@ -16,6 +16,9 @@ public class ExerciseMapper {
         .muscleGroup(exercise.getMuscleGroup())
         .equipment(mapEquipment(exercise.getEquipment()))
         .description(exercise.getDescription())
+        .prWeight(exercise.getPrWeightKg())
+        .prReps(exercise.getPrReps())
+        .prAchievedAt(exercise.getPrAchievedAt())
         .build();
   }
 

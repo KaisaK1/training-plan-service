@@ -141,6 +141,14 @@ public class StrengthSessionService {
 
     activityMatchingService.match(session);
 
+    List<UUID> exerciseExternalIds =
+        session.getExercises().stream()
+            .map(se -> se.getExercise().getExternalId())
+            .distinct()
+            .toList();
+
+    exerciseService.recalculatePrs(exerciseExternalIds);
+
     return StrengthSessionMapper.mapToStrengthSessionResponse(session);
   }
 

@@ -10,10 +10,8 @@ import lombok.Builder;
 @Builder
 public record StrengthSessionExerciseResponse(
     @NotNull UUID externalId,
-    @NotNull UUID exerciseExternalId,
-    @NotNull String exerciseName,
+    @NotNull ExerciseResponse exercise,
     @NotNull Integer position,
-    String muscleGroup,
     List<StrengthSessionSetResponse> sets,
     SuggestionType suggestionType,
     BigDecimal previousWeightKg) {}

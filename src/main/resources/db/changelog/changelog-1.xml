@@ -237,4 +237,24 @@
         </sql>
     </changeSet>
 
+    <changeSet id="16.12.2026" author="kaisa.karjus">
+        <sql>
+            ALTER TABLE exercises
+                ADD COLUMN pr_weight_kg   NUMERIC(5,2),
+                ADD COLUMN pr_reps        INTEGER,
+                ADD COLUMN pr_achieved_at DATE;
+
+            UPDATE exercises e
+                SET (pr_weight_kg, pr_reps, pr_achieved_at) = (
+                    SELECT st.weight_kg, st.reps, COALESCE(st.completed_at, s.started_at)
+                    FROM strength_sets st
+                        JOIN strength_session_exercises se ON se.id = st.session_exercise_id
+                        JOIN strength_sessions s ON s.id = se.session_id
+                    WHERE se.exercise_id = e.id AND st.done AND st.reps > 0
+                    ORDER BY st.weight_kg DESC, st.reps DESC, COALESCE(st.completed_at, s.started_at)
+                    LIMIT 1
+                );
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

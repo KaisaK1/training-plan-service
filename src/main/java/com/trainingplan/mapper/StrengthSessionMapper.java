@@ -53,9 +53,7 @@ public class StrengthSessionMapper {
       StrengthSessionExercise exercise, Map<Integer, StrengthSessionSet> previousSets) {
     return StrengthSessionExerciseResponse.builder()
         .externalId(exercise.getExternalId())
-        .exerciseExternalId(exercise.getExercise().getExternalId())
-        .exerciseName(exercise.getExercise().getName())
-        .muscleGroup(exercise.getExercise().getMuscleGroup())
+        .exercise(ExerciseMapper.mapToExerciseResponse(exercise.getExercise()))
         .position(exercise.getPosition())
         .sets(mapToSetList(exercise.getSets(), previousSets))
         .previousWeightKg(exercise.getPreviousWeightKg())

@@ -56,13 +56,11 @@ public class StrengthPlanMapper {
       StrengthPlanExercise exercise) {
     return StrengthPlanExerciseResponse.builder()
         .externalId(exercise.getExternalId())
-        .exerciseExternalId(exercise.getExercise().getExternalId())
-        .name(exercise.getExercise().getName())
+        .exercise(ExerciseMapper.mapToExerciseResponse(exercise.getExercise()))
         .position(exercise.getPosition())
         .reps(exercise.getTargetReps())
         .sets(exercise.getTargetSets())
         .weightKg(exercise.getTargetWeightKg())
-        .muscleGroup(exercise.getExercise().getMuscleGroup())
         .build();
   }
 
