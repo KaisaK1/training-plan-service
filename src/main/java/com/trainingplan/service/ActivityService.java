@@ -3,6 +3,7 @@ package com.trainingplan.service;
 import com.trainingplan.client.dto.GarminActivityResponse;
 import com.trainingplan.dto.ActivityResponse;
 import com.trainingplan.dto.HistoricProgressResponse;
+import com.trainingplan.dto.TypeSummary;
 import com.trainingplan.dto.WeeklySummaryResponse;
 import com.trainingplan.entity.Activity;
 import com.trainingplan.entity.ActivityType;
@@ -44,7 +45,7 @@ public class ActivityService {
             from, to);
 
     double[] hrZones = new double[6];
-    Map<ActivityType, Double> secondsByType = new HashMap<>();
+    Map<ActivityType, TypeSummary> typeSummary = new HashMap<>();
 
     for (Activity activity : activities) {
       Integer[] activityZones = activity.getHrZoneSeconds();
@@ -68,14 +69,21 @@ public class ActivityService {
       ActivityType type =
           activity.getActivityType() != null ? activity.getActivityType() : ActivityType.OTHER;
 
-      secondsByType.merge(type, movingSeconds, Double::sum);
+      double distance = activity.getDistance() != null ? activity.getDistance() : 0;
+
+      typeSummary.merge(type, new TypeSummary(movingSeconds, distance, 1), this::combine);
     }
 
     return WeeklySummaryResponse.builder()
         .weekStart(weekStart)
         .secondsInHrZone(hrZones)
-        .secondsByType(secondsByType)
+        .typeSummary(typeSummary)
         .build();
+  }
+
+  private TypeSummary combine(TypeSummary a, TypeSummary b) {
+    return new TypeSummary(
+        a.seconds() + b.seconds(), a.distance() + b.distance(), a.count() + b.count());
   }
 
   @Transactional

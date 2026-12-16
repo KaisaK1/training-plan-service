@@ -7,4 +7,4 @@ import lombok.Builder;
 
 @Builder
 public record WeeklySummaryResponse(
-    LocalDate weekStart, double[] secondsInHrZone, Map<ActivityType, Double> secondsByType) {}
+    LocalDate weekStart, double[] secondsInHrZone, Map<ActivityType, TypeSummary> typeSummary) {}
