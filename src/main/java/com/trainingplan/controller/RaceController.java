@@ -34,7 +34,7 @@ public class RaceController {
 
   @PutMapping("/{externalId}")
   public ResponseEntity<RaceResponse> updateRace(
-      @PathVariable UUID externalId, @RequestBody RaceUpdateRequest request) {
+      @PathVariable UUID externalId, @Valid @RequestBody RaceUpdateRequest request) {
     return ResponseEntity.ok(raceService.updateRace(externalId, request));
   }
 

@@ -4,6 +4,7 @@ import com.trainingplan.dto.*;
 import com.trainingplan.service.StrengthSessionService;
 import com.trainingplan.service.StrengthSessionSetService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -55,7 +56,7 @@ public class StrengthSessionController {
 
   @PatchMapping("/sets/{setExternalId}")
   public ResponseEntity<StrengthSessionSetResponse> updateSet(
-      @PathVariable UUID setExternalId, @RequestBody UpdateStrengthSetRequest request) {
+      @PathVariable UUID setExternalId, @Valid @RequestBody StrengthSetUpdateRequest request) {
     return ResponseEntity.ok(strengthSessionSetService.updateSet(setExternalId, request));
   }
 
@@ -88,7 +89,8 @@ public class StrengthSessionController {
 
   @PutMapping("/{sessionExternalId}")
   public ResponseEntity<StrengthSessionResponse> updateNotes(
-      @PathVariable UUID sessionExternalId, @RequestBody StrengthSessionUpdateRequest request) {
+      @PathVariable UUID sessionExternalId,
+      @Valid @RequestBody StrengthSessionUpdateRequest request) {
     return ResponseEntity.ok(
         strengthSessionService.updateNotes(sessionExternalId, request.notes()));
   }

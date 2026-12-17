@@ -1,7 +1,7 @@
 package com.trainingplan.service;
 
 import com.trainingplan.dto.StrengthSessionSetResponse;
-import com.trainingplan.dto.UpdateStrengthSetRequest;
+import com.trainingplan.dto.StrengthSetUpdateRequest;
 import com.trainingplan.entity.*;
 import com.trainingplan.exception.ResourceNotFoundException;
 import com.trainingplan.mapper.StrengthSessionMapper;
@@ -23,7 +23,7 @@ public class StrengthSessionSetService {
 
   @Transactional
   public StrengthSessionSetResponse updateSet(
-      UUID setExternalId, UpdateStrengthSetRequest request) {
+      UUID setExternalId, StrengthSetUpdateRequest request) {
 
     StrengthSessionSet set = findSetByExternalId(setExternalId);
     validateSessionInProgress(set.getSessionExercise().getSession());
