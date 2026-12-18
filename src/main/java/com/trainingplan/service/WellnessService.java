@@ -2,10 +2,12 @@ package com.trainingplan.service;
 
 import com.trainingplan.client.dto.GarminHrvResponse;
 import com.trainingplan.client.dto.GarminWellnessResponse;
+import com.trainingplan.dto.WellnessResponse;
 import com.trainingplan.entity.DailyWellness;
 import com.trainingplan.mapper.WellnessMapper;
 import com.trainingplan.repository.DailyWellnessRepository;
 import java.time.*;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,5 +32,11 @@ public class WellnessService {
 
     mapped.setUpdatedAt(Instant.now());
     wellnessRepository.save(mapped);
+  }
+
+  public List<WellnessResponse> getWellnessData(LocalDate startDate, LocalDate endDate) {
+    List<DailyWellness> wellnessData =
+        wellnessRepository.findByDateBetweenOrderByDateAsc(startDate, endDate);
+    return WellnessMapper.mapToWellnessResponseList(wellnessData);
   }
 }

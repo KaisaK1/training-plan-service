@@ -2,8 +2,10 @@ package com.trainingplan.mapper;
 
 import com.trainingplan.client.dto.GarminHrvResponse;
 import com.trainingplan.client.dto.GarminWellnessResponse;
+import com.trainingplan.dto.WellnessResponse;
 import com.trainingplan.entity.DailyWellness;
 import java.time.Instant;
+import java.util.List;
 
 public class WellnessMapper {
   public static DailyWellness mapToDailyWellness(
@@ -20,5 +22,21 @@ public class WellnessMapper {
         .steps(wellness.steps())
         .createdAt(Instant.now())
         .build();
+  }
+
+  public static WellnessResponse mapToWellnessResponse(DailyWellness dailyWellness) {
+    return WellnessResponse.builder()
+        .date(dailyWellness.getDate())
+        .restingHeartRate(dailyWellness.getRestingHr())
+        .hrvOvernightAvg(dailyWellness.getHrvOvernightAvg())
+        .hrvStatus(dailyWellness.getHrvStatus())
+        .sleepSeconds(dailyWellness.getSleepSeconds())
+        .stressAvg(dailyWellness.getStressAvg())
+        .steps(dailyWellness.getSteps())
+        .build();
+  }
+
+  public static List<WellnessResponse> mapToWellnessResponseList(List<DailyWellness> data) {
+    return data.stream().map(WellnessMapper::mapToWellnessResponse).toList();
   }
 }
