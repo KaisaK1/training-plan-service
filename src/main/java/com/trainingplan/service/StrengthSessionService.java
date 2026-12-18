@@ -1,5 +1,6 @@
 package com.trainingplan.service;
 
+import com.trainingplan.dto.StrengthSessionExerciseResponse;
 import com.trainingplan.dto.StrengthSessionResponse;
 import com.trainingplan.dto.WeightRecommendation;
 import com.trainingplan.entity.*;
@@ -37,17 +38,28 @@ public class StrengthSessionService {
   public StrengthSessionResponse getStrengthSessionDetailsResponse(UUID sessionExternalId) {
     StrengthSession session = getStrengthSession(sessionExternalId);
 
+    List<StrengthSession> previousSessions =
+        strengthSessionRepository.findPreviousCompletedSession(
+            session.getPlan().getExternalId(),
+            session.getExternalId(),
+            session.getStartedAt(),
+            SessionStatus.COMPLETED,
+            PageRequest.of(0, 1));
+
     Map<UUID, Map<Integer, StrengthSessionSet>> previousSets = new HashMap<>();
+    List<StrengthSessionExerciseResponse> previousExercises = List.of();
 
-    for (StrengthSessionExercise exercise : session.getExercises()) {
-      UUID exerciseExternalId = exercise.getExercise().getExternalId();
+    if (!previousSessions.isEmpty()) {
+      StrengthSession previousSession = previousSessions.getFirst();
 
-      List<StrengthSessionExercise> previous =
-          strengthSessionExerciseService.findPreviousCompletedExercise(exerciseExternalId, session);
+      previousExercises =
+          StrengthSessionMapper.mapToExerciseResponseList(previousSession.getExercises());
 
-      if (!previous.isEmpty()) {
+      for (StrengthSessionExercise exercise : previousSession.getExercises()) {
+        UUID exerciseExternalId = exercise.getExercise().getExternalId();
+
         Map<Integer, StrengthSessionSet> setsByNumber =
-            previous.getFirst().getSets().stream()
+            exercise.getSets().stream()
                 .filter(StrengthSessionSet::getDone)
                 .collect(
                     Collectors.toMap(
@@ -59,7 +71,8 @@ public class StrengthSessionService {
       }
     }
 
-    return StrengthSessionMapper.mapToStrengthSessionResponse(session, previousSets);
+    return StrengthSessionMapper.mapToStrengthSessionResponse(
+        session, previousSets, previousExercises);
   }
 
   public StrengthSession getStrengthSession(UUID sessionExternalId) {

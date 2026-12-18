@@ -10,7 +10,9 @@ import java.util.UUID;
 
 public class StrengthSessionMapper {
   public static StrengthSessionResponse mapToStrengthSessionResponse(
-      StrengthSession session, Map<UUID, Map<Integer, StrengthSessionSet>> previousSets) {
+      StrengthSession session,
+      Map<UUID, Map<Integer, StrengthSessionSet>> previousSets,
+      List<StrengthSessionExerciseResponse> previousExercises) {
     return StrengthSessionResponse.builder()
         .externalId(session.getExternalId())
         .strengthPlanExternalId(session.getPlan().getExternalId())
@@ -19,12 +21,13 @@ public class StrengthSessionMapper {
         .startedAt(session.getStartedAt())
         .endedAt(session.getEndedAt())
         .exercises(mapToExerciseResponseList(session.getExercises(), previousSets))
+        .previousExercises(previousExercises)
         .notes(session.getNotes())
         .build();
   }
 
   public static StrengthSessionResponse mapToStrengthSessionResponse(StrengthSession session) {
-    return mapToStrengthSessionResponse(session, Map.of());
+    return mapToStrengthSessionResponse(session, Map.of(), List.of());
   }
 
   public static List<StrengthSessionResponse> mapToStrengthSessionResponseList(

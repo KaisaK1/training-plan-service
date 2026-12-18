@@ -78,4 +78,22 @@ public interface StrengthSessionRepository extends JpaRepository<StrengthSession
       @Param("planExternalId") UUID planExternalId,
       @Param("status") SessionStatus status,
       Pageable pageable);
+
+  @Query(
+      """
+        SELECT previousSession
+        FROM StrengthSession previousSession
+        WHERE previousSession.plan.externalId = :planExternalId
+          AND previousSession.externalId <> :currentSessionExternalId
+          AND previousSession.status = :status
+          AND previousSession.endedAt IS NOT NULL
+          AND previousSession.endedAt < :currentSessionStartedAt
+        ORDER BY previousSession.endedAt DESC
+      """)
+  List<StrengthSession> findPreviousCompletedSession(
+      @Param("planExternalId") UUID planExternalId,
+      @Param("currentSessionExternalId") UUID currentSessionExternalId,
+      @Param("currentSessionStartedAt") Instant currentSessionStartedAt,
+      @Param("status") SessionStatus status,
+      Pageable pageable);
 }
